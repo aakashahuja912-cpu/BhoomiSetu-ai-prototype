@@ -94,13 +94,13 @@ export default async function LandingPage() {
     {
       icon: CloudRain,
       stat: `${(agraRain / agra.weather.rainNormal).toFixed(1)}×`,
-      label: 'normal rain in Uttar Pradesh’s harvest week',
+      label: 'normal rain in India’s harvest week',
       body: `${agraRain} mm is forecast against a ${agra.weather.rainNormal} mm normal, landing exactly as the potato crop is ready to lift. Wet lifting means bruising, curing loss and rots in store.`,
     },
     {
       icon: Snowflake,
       stat: `${Math.round((yamuna.usedT / yamuna.capacityT) * 100)}%`,
-      label: 'full at the nearest cold room in Uttar Pradesh',
+      label: 'full at the nearest cold room in India',
       body: `Yamuna Cold Chain has almost no headroom while Firozabad’s facility sits ${Math.round((100 - (firozabad.usedT / firozabad.capacityT) * 100))}% free. Nobody matching lots to chambers makes the connection.`,
     },
   ]
@@ -251,7 +251,7 @@ export default async function LandingPage() {
                 <CountUp value={avgGainPct} decimals={1} prefix="+" suffix="%" />
               </p>
               <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-                Mean across the six profiles. The best case — a potato lot in Uttar Pradesh — reaches{' '}
+                Mean across the six profiles. The best case — a potato lot in India — reaches{' '}
                 {signedPct(bestPct)}.
               </p>
             </StaggerItem>
@@ -271,7 +271,7 @@ export default async function LandingPage() {
                 <CountUp value={diseaseCount} />
               </p>
               <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-                Catalogued across five UP crops for the demonstration classifier, each with symptoms
+                Catalogued across five Indian crops for the demonstration classifier, each with symptoms
                 and next steps.
               </p>
             </StaggerItem>
@@ -421,7 +421,7 @@ export default async function LandingPage() {
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/75">
               From soil to market, intelligence at every step. Bhoomi Setu is a prototype
-              agricultural decision engine for Uttar Pradesh.
+              agricultural decision engine for India.
             </p>
             <p className="mt-2 text-sm text-white/60">
               मिट्टी से मंडी तक — हर कदम पर एक साफ़ सलाह।

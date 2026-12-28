@@ -27,12 +27,12 @@ export const metadata: Metadata = {
     template: '%s · Bhoomi Setu',
   },
   description:
-    'Bhoomi Setu is an agricultural intelligence and climate-resilience prototype for Uttar Pradesh: crop disease triage, climate risk, cold-chain monitoring, mandi discovery, route optimisation and a farm-to-market digital twin in one decision engine.',
+    'Bhoomi Setu is an agricultural intelligence and climate-resilience prototype for India: crop disease triage, climate risk, cold-chain monitoring, mandi discovery, route optimisation and a farm-to-market digital twin in one decision engine.',
   applicationName: 'Bhoomi Setu',
   generator: 'v0.app',
   keywords: [
     'agritech',
-    'Uttar Pradesh farmers',
+    'Indian farmers',
     'crop disease detection',
     'cold chain monitoring',
     'mandi prices',

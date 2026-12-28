@@ -54,7 +54,7 @@ export function TwinPreview() {
             </h2>
             <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
               This is the same engine that runs in the dashboard, working on a real seeded profile:
-              Ramesh Yadav’s 1.15 ha potato holding in Uttar Pradesh. Switch a disruption, drag the
+              Ramesh Yadav’s 1.15 ha potato holding in India. Switch a disruption, drag the
               storage
               window, and the whole chain recalculates.
             </p>

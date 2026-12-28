@@ -329,7 +329,7 @@ function ShellInner({ children, user }: { children: React.ReactNode; user: Shell
           <div className="hairline mb-4" />
           <p className="text-[11px] leading-relaxed text-muted-foreground">
             Bhoomi Setu prototype · prices, weather, yields and cold-store readings are illustrative
-            seed data for Uttar Pradesh, not live Agmarknet, IMD or IoT feeds. Estimates are
+            seed data for India, not live Agmarknet, IMD or IoT feeds. Estimates are
             decision support, never a guarantee or a confirmed diagnosis.
           </p>
         </footer>

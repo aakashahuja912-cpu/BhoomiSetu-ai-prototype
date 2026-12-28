@@ -54,7 +54,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
       <aside className="relative m-0 hidden overflow-hidden bg-brand md:m-3 md:block md:rounded-3xl lg:m-4 lg:rounded-[28px]">
         <Image
           src="/images/fields-aerial.png"
-          alt="Aerial view of farmland in Uttar Pradesh"
+          alt="Aerial view of farmland in India"
           fill
           priority
           sizes="50vw"

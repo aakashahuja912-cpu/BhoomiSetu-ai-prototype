@@ -119,7 +119,7 @@ export function Hero({
             className="inline-flex items-center gap-2 rounded-full bg-primary-container px-3.5 py-1.5 text-xs font-semibold text-on-primary-container"
           >
             <Sprout className="size-3.5" aria-hidden="true" />
-            Agricultural intelligence · Uttar Pradesh
+            Agricultural intelligence · India
           </motion.p>
 
           <motion.h1
@@ -181,7 +181,7 @@ export function Hero({
           >
             <span className="font-semibold text-foreground">Bhoomi Setu</span> turns soil, weather,
             leaf health, cold storage and mandi prices into one connected decision — so a farmer in
-            Uttar Pradesh knows when to lift, where to store, and where to sell.
+            India knows when to lift, where to store, and where to sell.
           </motion.p>
 
           <motion.p
@@ -251,8 +251,7 @@ export function Hero({
             transition={{ duration: 0.6, delay: 0.9 }}
             className="mt-2 text-center text-[11px] text-muted-foreground"
           >
-            Live engine output for a 1.15 ha potato holding in Uttar Pradesh — illustrative seed
-            data.
+            Live engine output for a 1.15 ha potato holding in India — illustrative seed data.
           </motion.p>
         </div>
       </div>

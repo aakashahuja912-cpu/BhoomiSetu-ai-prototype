@@ -12,7 +12,7 @@ import { getServerSession } from '@/lib/session'
 export const metadata: Metadata = {
   title: 'Decision deck',
   description:
-    'CropVision, ClimateGuard, ColdChain Sentinel, MandiMitra, RuralRoute and the farm-to-market digital twin for Uttar Pradesh.',
+    'CropVision, ClimateGuard, ColdChain Sentinel, MandiMitra, RuralRoute and the farm-to-market digital twin for India.',
 }
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
