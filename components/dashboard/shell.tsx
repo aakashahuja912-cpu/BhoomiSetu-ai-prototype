@@ -32,20 +32,18 @@ function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void 
       aria-current={active ? 'page' : undefined}
       className={cn(
         'relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors',
-        active
-          ? 'font-semibold text-foreground'
-          : 'text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground',
+        active ? 'font-semibold text-white' : 'text-white/70 hover:bg-white/10 hover:text-white',
       )}
     >
       {active && (
         <motion.span
           layoutId="sidebar-active"
-          className="absolute inset-0 rounded-xl border border-border bg-sidebar-accent"
+          className="absolute inset-0 rounded-xl border border-white/15 bg-white/12"
           transition={{ type: 'spring', stiffness: 420, damping: 36 }}
         />
       )}
       <Icon
-        className={cn('relative z-10 size-[18px] shrink-0', active && 'text-primary')}
+        className={cn('relative z-10 size-[18px] shrink-0', active && 'text-gold')}
         aria-hidden="true"
       />
       <span className="relative z-10 truncate">{item.label}</span>
@@ -82,7 +80,7 @@ function SignOutButton({ onNavigate }: { onNavigate?: () => void }) {
       type="button"
       onClick={handleSignOut}
       disabled={pending}
-      className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card text-xs font-semibold text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-70"
+      className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/10 text-xs font-semibold text-white transition-colors hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-70"
     >
       <LogOut className="size-3.5" aria-hidden="true" />
       {pending ? 'Signing out…' : 'Sign out'}
@@ -100,17 +98,17 @@ function AccountBlock({ user, onNavigate }: { user: ShellUser; onNavigate?: () =
       .join('') || 'BS'
 
   return (
-    <div className="rounded-xl border border-border bg-background/60 p-3">
+    <div className="rounded-xl border border-white/15 bg-white/10 p-3">
       <div className="flex items-center gap-2.5">
         <span
           aria-hidden="true"
-          className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/12 text-[11px] font-bold text-primary"
+          className="grid size-8 shrink-0 place-items-center rounded-full bg-white/15 text-[11px] font-bold text-white"
         >
           {initials}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-xs font-semibold">{user.name}</p>
-          <p className="truncate text-[11px] text-muted-foreground">{user.email}</p>
+          <p className="truncate text-xs font-semibold text-white">{user.name}</p>
+          <p className="truncate text-[11px] text-white/60">{user.email}</p>
         </div>
       </div>
       <div className="mt-3">
@@ -157,10 +155,10 @@ function SidebarContent({
   return (
     <div className="flex h-full min-h-0 flex-col gap-6 px-4 py-5">
       <Link href="/" onClick={onNavigate} className="flex items-center gap-3 px-1">
-        <LogoMark />
+        <LogoMark className="bg-white text-brand" />
         <span className="flex flex-col">
-          <Wordmark />
-          <span className="mt-0.5 text-[10px] font-bold tracking-[0.16em] text-muted-foreground uppercase">
+          <Wordmark inverted />
+          <span className="mt-0.5 text-[10px] font-bold tracking-[0.16em] text-white/55 uppercase">
             Decision deck
           </span>
         </span>
@@ -169,7 +167,7 @@ function SidebarContent({
       <nav aria-label="Dashboard" className="scroll-slim min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
-            <p className="px-3 pb-1.5 text-[10px] font-bold tracking-[0.16em] text-muted-foreground/70 uppercase">
+            <p className="px-3 pb-1.5 text-[10px] font-bold tracking-[0.16em] text-white/50 uppercase">
               {group.label}
             </p>
             <div className="space-y-1">
@@ -183,12 +181,12 @@ function SidebarContent({
 
       <div className="space-y-3">
         <AccountBlock user={user} onNavigate={onNavigate} />
-        <div className="rounded-xl border border-border bg-background/60 p-3.5">
-          <p className="flex items-center gap-2 text-xs font-semibold">
+        <div className="rounded-xl border border-white/15 bg-white/10 p-3.5">
+          <p className="flex items-center gap-2 text-xs font-semibold text-white">
             <span className="size-1.5 rounded-full bg-gold" aria-hidden="true" />
             Prototype data
           </p>
-          <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-1.5 text-[11px] leading-relaxed text-white/65">
             Engines run on labelled seed data. Swap the adapters for Agmarknet, IMD and IoT feeds
             without touching the interface.
           </p>
@@ -196,7 +194,7 @@ function SidebarContent({
         <Link
           href="/"
           onClick={onNavigate}
-          className="flex items-center gap-2 px-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className="flex items-center gap-2 px-1 text-xs font-medium text-white/70 transition-colors hover:text-white"
         >
           <ArrowLeft className="size-3.5" aria-hidden="true" />
           Story &amp; architecture
@@ -280,7 +278,7 @@ function ShellInner({ children, user }: { children: React.ReactNode; user: Shell
 
   return (
     <div className="min-h-svh bg-background lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-svh border-r border-border bg-sidebar lg:block">
+      <aside className="sticky top-0 hidden h-svh bg-sidebar text-sidebar-foreground lg:block">
         <SidebarContent user={user} />
       </aside>
 
@@ -294,7 +292,7 @@ function ShellInner({ children, user }: { children: React.ReactNode; user: Shell
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 z-40 cursor-default bg-background/70 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-40 cursor-default bg-foreground/50 lg:hidden"
             />
             <motion.aside
               role="dialog"
@@ -304,14 +302,14 @@ function ShellInner({ children, user }: { children: React.ReactNode; user: Shell
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', stiffness: 380, damping: 40 }}
-              className="fixed inset-y-0 left-0 z-50 w-[282px] border-r border-border bg-sidebar shadow-2xl lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 w-[282px] bg-sidebar text-sidebar-foreground shadow-2xl lg:hidden"
             >
               <button
                 type="button"
                 autoFocus
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation"
-                className="absolute top-5 right-4 z-10 grid size-9 place-items-center rounded-xl border border-border bg-card text-foreground"
+                className="absolute top-5 right-4 z-10 grid size-9 place-items-center rounded-xl border border-white/20 bg-white/10 text-white"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>

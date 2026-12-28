@@ -153,7 +153,7 @@ export function SetuBridge({ data }: { data: BridgeData }) {
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 1.35, duration: 0.6, ease: EASE }}
-        className="glass absolute top-0 left-0 rounded-2xl p-2.5 shadow-[0_24px_50px_-32px_oklch(0_0_0/0.5)] sm:p-3.5"
+        className="glass absolute top-0 left-0 rounded-2xl p-2.5 shadow-raised sm:p-3.5"
       >
         <p className="text-[9px] font-bold tracking-[0.13em] text-muted-foreground uppercase sm:text-[10px]">
           Estimated net realisation

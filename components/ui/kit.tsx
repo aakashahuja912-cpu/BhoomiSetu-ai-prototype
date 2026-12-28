@@ -63,7 +63,7 @@ export function Card({
     <div
       className={cn(
         'rounded-2xl border border-border bg-card text-card-foreground',
-        'shadow-[0_20px_50px_-42px_oklch(0_0_0/0.55)]',
+        'shadow-card',
         className,
       )}
       {...rest}

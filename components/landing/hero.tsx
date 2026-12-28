@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, type Variants } from 'framer-motion'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Sprout } from 'lucide-react'
 import Link from 'next/link'
 
 import { EASE } from '@/components/motion'
@@ -36,14 +36,17 @@ export function Hero({
 
       <div className="shell grid gap-12 pt-10 pb-16 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-10 lg:pt-20 lg:pb-24">
         <motion.div variants={container} initial="hidden" animate="show">
-          <motion.p variants={item} className="eyebrow flex items-center gap-2">
-            <span className="h-px w-8 bg-gold" aria-hidden="true" />
+          <motion.p
+            variants={item}
+            className="inline-flex items-center gap-2 rounded-full bg-primary-container px-3.5 py-1.5 text-xs font-semibold text-on-primary-container"
+          >
+            <Sprout className="size-3.5" aria-hidden="true" />
             Agricultural intelligence · Uttar Pradesh
           </motion.p>
 
           <motion.h1
             variants={item}
-            className="mt-5 font-display text-[2.85rem] leading-[0.98] font-semibold tracking-[-0.04em] sm:text-[3.6rem] lg:text-[4.2rem]"
+            className="mt-5 font-display text-[2.75rem] leading-[1.02] font-bold tracking-[-0.035em] sm:text-[3.5rem] lg:text-[4.1rem]"
           >
             Every harvest
             <br />
@@ -87,14 +90,14 @@ export function Hero({
           <motion.div variants={item} className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/dashboard"
-              className="inline-flex h-12 items-center gap-2 rounded-2xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-card transition-colors hover:bg-primary/90"
             >
               Open the decision deck
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
             <Link
               href="#platform"
-              className="inline-flex h-12 items-center gap-2 rounded-2xl border border-border bg-card/70 px-5 text-sm font-semibold backdrop-blur transition-colors hover:bg-muted"
+              className="inline-flex h-12 items-center gap-2 rounded-full border border-border bg-card px-6 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
             >
               See how it thinks
             </Link>
@@ -107,7 +110,7 @@ export function Hero({
             {stats.map((stat) => (
               <div key={stat.label} className="flex items-baseline gap-2">
                 <dt className="sr-only">{stat.label}</dt>
-                <dd className="num text-2xl font-semibold">{stat.value}</dd>
+                <dd className="num text-2xl font-bold text-primary">{stat.value}</dd>
                 <span className="text-xs text-muted-foreground">{stat.label}</span>
               </div>
             ))}

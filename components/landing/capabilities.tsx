@@ -164,7 +164,7 @@ export function Capabilities() {
                 {isActive ? (
                   <motion.span
                     layoutId="module-active"
-                    className="absolute inset-0 rounded-2xl border border-border bg-card shadow-[0_16px_40px_-32px_oklch(0_0_0/0.5)]"
+                    className="absolute inset-0 rounded-2xl border border-border bg-card shadow-card"
                     transition={{ type: 'spring', stiffness: 420, damping: 38 }}
                   />
                 ) : null}
@@ -236,7 +236,7 @@ export function Capabilities() {
               className={cn(
                 'overflow-hidden rounded-2xl border transition-colors',
                 isActive
-                  ? 'border-border bg-card shadow-[0_16px_40px_-32px_oklch(0_0_0/0.5)]'
+                  ? 'border-border bg-card shadow-card'
                   : 'border-border bg-card/60',
               )}
             >

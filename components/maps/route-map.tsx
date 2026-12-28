@@ -9,11 +9,12 @@ import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMa
 import type { RouteOption, RoutePlan } from '@/lib/engines/routes'
 import { inr } from '@/lib/format'
 
+// Stitch palette: forest green for direct hauls, fresh green for cold-chain legs.
 const COLORS = {
-  direct: '#2f7d4f',
-  cold: '#2f8f9d',
-  muted: '#8d8a80',
-  gold: '#d99a1f',
+  direct: '#1F563B',
+  cold: '#3E8E52',
+  muted: '#8B9A90',
+  gold: '#C9942B',
 }
 
 function pinIcon(label: string, tone: 'ink' | 'teal' | 'gold', pulse = false) {
@@ -78,7 +79,7 @@ export default function RouteMap({
           radius={6}
           pathOptions={{
             color: COLORS.muted,
-            fillColor: '#c9c5b6',
+            fillColor: '#DCE5DC',
             fillOpacity: 0.9,
             weight: 1.5,
           }}
