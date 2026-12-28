@@ -56,7 +56,7 @@ export const CROPS: Record<CropId, Crop> = {
     humidity: [70, 85],
     yieldPerHa: 235,
     referencePrice: 1150,
-    priceBasis: 'Market reference · Agra, illustrative',
+    priceBasis: 'Market reference · Uttar Pradesh, illustrative',
     storageTemp: [2, 4],
     criticalStorageTemp: 12,
     ambientShelfDays: 14,

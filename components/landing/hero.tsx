@@ -80,7 +80,7 @@ export function Hero({
           >
             <span className="font-semibold text-foreground">Bhoomi Setu</span> turns soil, weather,
             leaf health, cold storage and mandi prices into one connected decision — so a farmer in
-            Agra knows when to lift, where to store, and where to sell.
+            Uttar Pradesh knows when to lift, where to store, and where to sell.
           </motion.p>
 
           <motion.p variants={item} className="mt-3 text-sm text-muted-foreground">
@@ -125,7 +125,8 @@ export function Hero({
         >
           <SetuBridge data={bridge} />
           <p className="mt-2 text-center text-[11px] text-muted-foreground">
-            Live engine output for a 1.15 ha potato holding in Agra — illustrative seed data.
+            Live engine output for a 1.15 ha potato holding in Uttar Pradesh — illustrative seed
+            data.
           </p>
         </motion.div>
       </div>
