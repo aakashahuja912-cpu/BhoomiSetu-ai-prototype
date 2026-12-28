@@ -4,25 +4,22 @@ export function LogoMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'inline-grid size-9 shrink-0 place-items-center overflow-hidden rounded-[11px] bg-primary',
+        'inline-grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-primary text-primary-foreground',
         className,
       )}
     >
-      <svg viewBox="0 0 32 32" className="size-full" aria-hidden="true">
+      <svg viewBox="0 0 32 32" className="size-[58%]" aria-hidden="true">
         <path
-          d="M4.5 21.5c4.4-11 18.6-11 23 0"
-          fill="none"
-          stroke="var(--gold)"
-          strokeWidth="2.2"
-          strokeLinecap="round"
+          d="M26 6C15.2 6 7.5 12.2 7.5 20.4c0 2.1.8 3.9 2.1 5.3C17.4 24.6 25 17 26 6Z"
+          fill="currentColor"
         />
-        <circle cx="16" cy="13.6" r="2.3" fill="var(--primary-foreground)" />
         <path
-          d="M9.5 25.2h13M12 28.2h8"
-          stroke="var(--primary-foreground)"
-          strokeWidth="1.6"
+          d="M9 26.5c3.8-6.5 8.4-11.5 14-15.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
           strokeLinecap="round"
-          opacity="0.55"
+          opacity="0.35"
         />
       </svg>
       <span className="sr-only">Bhoomi Setu</span>
@@ -30,13 +27,29 @@ export function LogoMark({ className }: { className?: string }) {
   )
 }
 
-export function Wordmark({ className }: { className?: string }) {
+export function Wordmark({
+  className,
+  inverted = false,
+}: {
+  className?: string
+  inverted?: boolean
+}) {
   return (
-    <span className={cn('flex items-baseline gap-1.5 leading-none', className)}>
-      <span className="font-display text-[1.05rem] font-semibold tracking-[-0.03em]">
+    <span className={cn('flex items-baseline leading-none', className)}>
+      <span
+        className={cn(
+          'font-display text-[1.05rem] font-bold tracking-[-0.03em]',
+          inverted ? 'text-white' : 'text-foreground',
+        )}
+      >
         Bhoomi
       </span>
-      <span className="font-display text-[1.05rem] font-semibold tracking-[-0.03em] text-primary">
+      <span
+        className={cn(
+          'font-display text-[1.05rem] font-bold tracking-[-0.03em]',
+          inverted ? 'text-gold' : 'text-primary',
+        )}
+      >
         Setu
       </span>
     </span>

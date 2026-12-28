@@ -54,7 +54,8 @@ export function TwinPreview() {
             </h2>
             <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
               This is the same engine that runs in the dashboard, working on a real seeded profile:
-              Ramesh Yadav’s 1.15 ha potato holding in Agra. Switch a disruption, drag the storage
+              Ramesh Yadav’s 1.15 ha potato holding in India. Switch a disruption, drag the
+              storage
               window, and the whole chain recalculates.
             </p>
           </div>
@@ -161,15 +162,15 @@ export function TwinPreview() {
             </div>
           </div>
 
-          <div className="relative flex flex-col bg-primary p-5 text-primary-foreground md:p-7">
-            <p className="text-[10px] font-bold tracking-[0.14em] text-primary-foreground/60 uppercase">
+          <div className="relative flex flex-col bg-brand p-5 text-brand-foreground md:p-7">
+            <p className="text-[10px] font-bold tracking-[0.14em] text-white/60 uppercase">
               Estimated net realisation · {farmer.name}
             </p>
 
             <div className="mt-5 space-y-5">
               <div>
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-xs text-primary-foreground/70">
+                  <span className="text-xs text-white/70">
                     Sell at {twin.baseline.mandiName} on harvest day
                   </span>
                   <CountUp
@@ -178,26 +179,26 @@ export function TwinPreview() {
                     className="text-lg font-semibold"
                   />
                 </div>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-primary-foreground/15">
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/15">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${(twin.baseline.net / maxNet) * 100}%` }}
                     transition={{ duration: 0.7, ease: EASE }}
-                    className="h-full rounded-full bg-primary-foreground/45"
+                    className="h-full rounded-full bg-white/45"
                   />
                 </div>
               </div>
 
               <div>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                  <span className="text-xs text-primary-foreground/70">With Bhoomi Setu</span>
+                  <span className="text-xs text-white/70">With Bhoomi Setu</span>
                   <CountUp
                     value={twin.optimised.net}
                     format={inr}
                     className="text-[1.9rem] leading-none font-semibold tracking-tight"
                   />
                 </div>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-primary-foreground/15">
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/15">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${(twin.optimised.net / maxNet) * 100}%` }}
@@ -213,7 +214,7 @@ export function TwinPreview() {
               {signedInr(twin.gain)} · {signedPct(twin.gainPct)} estimated uplift
             </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-primary-foreground/80">
+            <p className="mt-4 text-sm leading-relaxed text-white/85">
               {twin.optimised.label}
               {twin.plan.best.kind === 'cold-chain' && twin.plan.best.storage
                 ? ` · ${twin.plan.best.storage.name}, ${twin.plan.best.holdDays} days in store`
@@ -224,12 +225,12 @@ export function TwinPreview() {
             <div className="mt-6 lg:mt-auto lg:pt-6">
               <Link
                 href="/dashboard/twin"
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-background px-4 text-sm font-semibold text-foreground transition-transform hover:-translate-y-0.5"
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-brand transition-transform hover:-translate-y-0.5"
               >
                 Open the full Digital Twin
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
-              <p className="mt-3 text-[11px] leading-relaxed text-primary-foreground/60">
+              <p className="mt-3 text-[11px] leading-relaxed text-white/60">
                 Baseline is selling the whole lot at the nearest mandi on harvest day. Optimised uses
                 the best route, holding window and scenario-specific interventions.
               </p>

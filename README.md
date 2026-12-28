@@ -1,6 +1,6 @@
 # Bhoomi Setu — from soil to market, intelligence at every step
 
-An agricultural intelligence and climate-resilience prototype for Uttar Pradesh.
+An agricultural intelligence and climate-resilience prototype for India.
 Bhoomi Setu links weather, leaf health, cold storage, mandi prices and logistics into one
 explainable decision chain, so a farmer can see when to lift, where to store and where to sell.
 

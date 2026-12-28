@@ -16,7 +16,7 @@ export function haversineKm(a: LatLng, b: LatLng) {
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
-/** Road distance approximated from the great-circle distance (UP rural network factor). */
+/** Road distance approximated from the great-circle distance (Indian rural network factor). */
 export function roadKm(a: LatLng, b: LatLng) {
   return Math.max(1, Math.round(haversineKm(a, b) * 1.27))
 }

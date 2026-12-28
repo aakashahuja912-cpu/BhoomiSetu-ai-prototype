@@ -3,17 +3,18 @@
 import 'leaflet/dist/leaflet.css'
 
 import L from 'leaflet'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from 'react-leaflet'
 
 import type { RouteOption, RoutePlan } from '@/lib/engines/routes'
 import { inr } from '@/lib/format'
 
+// Stitch palette: forest green for direct hauls, fresh green for cold-chain legs.
 const COLORS = {
-  direct: '#2f7d4f',
-  cold: '#2f8f9d',
-  muted: '#8d8a80',
-  gold: '#d99a1f',
+  direct: '#1F563B',
+  cold: '#3E8E52',
+  muted: '#8B9A90',
+  gold: '#C9942B',
 }
 
 function pinIcon(label: string, tone: 'ink' | 'teal' | 'gold', pulse = false) {
@@ -29,6 +30,7 @@ function pinIcon(label: string, tone: 'ink' | 'teal' | 'gold', pulse = false) {
 function FitBounds({ points }: { points: [number, number][] }) {
   const map = useMap()
   const key = points.map((point) => point.join(',')).join('|')
+  const firstFit = useRef(true)
 
   useEffect(() => {
     if (points.length === 0) return
@@ -36,7 +38,15 @@ function FitBounds({ points }: { points: [number, number][] }) {
       map.setView(points[0], 10)
       return
     }
-    map.fitBounds(L.latLngBounds(points), { padding: [44, 44], maxZoom: 11 })
+    const bounds = L.latLngBounds(points)
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (firstFit.current || reduceMotion) {
+      map.fitBounds(bounds, { padding: [44, 44], maxZoom: 11 })
+      firstFit.current = false
+      return
+    }
+    // Glide to the newly selected route instead of snapping.
+    map.flyToBounds(bounds, { padding: [44, 44], maxZoom: 11, duration: 0.8 })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, key])
 
@@ -78,7 +88,7 @@ export default function RouteMap({
           radius={6}
           pathOptions={{
             color: COLORS.muted,
-            fillColor: '#c9c5b6',
+            fillColor: '#DCE5DC',
             fillOpacity: 0.9,
             weight: 1.5,
           }}
@@ -92,19 +102,30 @@ export default function RouteMap({
       ))}
 
       <Polyline
+        key={`halo-${selected.id}`}
+        positions={path}
+        pathOptions={{
+          color: selected.kind === 'cold-chain' ? COLORS.cold : COLORS.direct,
+          weight: 12,
+          opacity: 0.16,
+          lineCap: 'round',
+        }}
+      />
+      <Polyline
+        key={`route-${selected.id}`}
         positions={path}
         pathOptions={{
           color: selected.kind === 'cold-chain' ? COLORS.cold : COLORS.direct,
           weight: 4,
-          opacity: 0.9,
-          dashArray: '10 10',
-          className: 'dash-flow',
+          opacity: 0.95,
+          lineCap: 'round',
+          className: 'route-line',
         }}
       />
 
       {selected.waypoints.map((waypoint, index) => (
         <Marker
-          key={`${waypoint.role}-${index}`}
+          key={`${selected.id}-${waypoint.role}-${index}`}
           position={[waypoint.lat, waypoint.lng]}
           icon={pinIcon(
             waypoint.role === 'farm' ? 'F' : waypoint.role === 'storage' ? 'S' : 'M',

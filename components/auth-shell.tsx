@@ -51,20 +51,20 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
         </p>
       </div>
 
-      <aside className="relative m-0 hidden overflow-hidden bg-primary md:m-3 md:block md:rounded-3xl lg:m-4 lg:rounded-[28px]">
+      <aside className="relative m-0 hidden overflow-hidden bg-brand md:m-3 md:block md:rounded-3xl lg:m-4 lg:rounded-[28px]">
         <Image
           src="/images/fields-aerial.png"
-          alt="Aerial view of farmland in Uttar Pradesh"
+          alt="Aerial view of farmland in India"
           fill
           priority
           sizes="50vw"
           className="object-cover opacity-70"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-t from-primary via-primary/85 to-primary/25"
+          className="absolute inset-0 bg-gradient-to-t from-brand via-brand/85 to-brand/25"
           aria-hidden="true"
         />
-        <div className="relative flex h-full flex-col justify-end gap-8 p-10 text-primary-foreground xl:p-14">
+        <div className="relative flex h-full flex-col justify-end gap-8 p-10 text-white xl:p-14">
           <div>
             <p className="text-[11px] font-bold tracking-[0.2em] uppercase opacity-80">
               भूमि सेतु · soil to market
@@ -76,7 +76,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
           <ul className="space-y-4">
             {SAVED.map((item) => (
               <li key={item.title} className="flex items-start gap-3">
-                <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-primary-foreground/15">
+                <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-white/15">
                   <Check className="size-3.5" aria-hidden="true" />
                 </span>
                 <div>

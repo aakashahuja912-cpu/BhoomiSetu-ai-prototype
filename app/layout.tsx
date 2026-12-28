@@ -1,19 +1,14 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Bricolage_Grotesque, Manrope, Noto_Sans_Devanagari } from 'next/font/google'
+import { Inter, Noto_Sans_Devanagari } from 'next/font/google'
 
 import { Providers } from '@/components/providers'
 import './globals.css'
 
-const display = Bricolage_Grotesque({
+// Stitch design system: Inter for every UI surface, Noto Sans Devanagari for Hindi copy.
+const sans = Inter({
   subsets: ['latin'],
-  variable: '--font-bricolage',
-  display: 'swap',
-})
-
-const sans = Manrope({
-  subsets: ['latin'],
-  variable: '--font-manrope',
+  variable: '--font-inter',
   display: 'swap',
 })
 
@@ -32,12 +27,12 @@ export const metadata: Metadata = {
     template: '%s · Bhoomi Setu',
   },
   description:
-    'Bhoomi Setu is an agricultural intelligence and climate-resilience prototype for Uttar Pradesh: crop disease triage, climate risk, cold-chain monitoring, mandi discovery, route optimisation and a farm-to-market digital twin in one decision engine.',
+    'Bhoomi Setu is an agricultural intelligence and climate-resilience prototype for India: crop disease triage, climate risk, cold-chain monitoring, mandi discovery, route optimisation and a farm-to-market digital twin in one decision engine.',
   applicationName: 'Bhoomi Setu',
   generator: 'v0.app',
   keywords: [
     'agritech',
-    'Uttar Pradesh farmers',
+    'Indian farmers',
     'crop disease detection',
     'cold chain monitoring',
     'mandi prices',
@@ -65,8 +60,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: 'light dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f3efe3' },
-    { media: '(prefers-color-scheme: dark)', color: '#0b1a13' },
+    { media: '(prefers-color-scheme: light)', color: '#F7F8F1' },
+    { media: '(prefers-color-scheme: dark)', color: '#101A14' },
   ],
 }
 
@@ -78,7 +73,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${display.variable} ${sans.variable} ${devanagari.variable} bg-background`}
+      className={`${sans.variable} ${devanagari.variable} bg-background`}
       suppressHydrationWarning
     >
       <head>

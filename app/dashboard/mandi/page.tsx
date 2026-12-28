@@ -1,5 +1,6 @@
 'use client'
 
+import { motion } from 'framer-motion'
 import { ArrowRight, MapPin, TrendingUp } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
@@ -15,7 +16,7 @@ import {
 
 import { useDashboard } from '@/components/dashboard/context'
 import { PageHeader, SeedBadge } from '@/components/dashboard/ui'
-import { CountUp } from '@/components/motion'
+import { CountUp, EASE } from '@/components/motion'
 import { Badge, Card, Note, RangeField, SelectField } from '@/components/ui/kit'
 import { CROPS, CROP_LIST, type CropId, MANDIS, farmerOrigin } from '@/lib/data/up'
 import { compareMandis, nearestMandi, priceBand } from '@/lib/engines/market'
@@ -111,9 +112,15 @@ export default function MandiPage() {
       <div className="grid items-start gap-4 lg:grid-cols-12">
         <Card className="p-5 md:p-6 lg:col-span-4">
           <p className="eyebrow">Smart selling intelligence</p>
-          <h2 className="mt-1.5 text-[1.6rem] leading-tight font-semibold">
+          <motion.h2
+            key={`${cropId}-${best.mandi.id}`}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: EASE }}
+            className="mt-1.5 text-[1.6rem] leading-tight font-semibold"
+          >
             Sell at {best.mandi.name}
-          </h2>
+          </motion.h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {best.mandi.town} · {best.distanceKm} km from {farmer.village.split(',')[0]}
           </p>
@@ -160,11 +167,17 @@ export default function MandiPage() {
               Why this mandi
             </p>
             <ul className="mt-3 space-y-2">
-              {reasons.map((reason) => (
-                <li key={reason} className="flex gap-2.5 text-xs leading-relaxed text-muted-foreground">
+              {reasons.map((reason, index) => (
+                <motion.li
+                  key={`${cropId}-${reason}`}
+                  initial={{ opacity: 0, x: -6 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3, delay: index * 0.05, ease: EASE }}
+                  className="flex gap-2.5 text-xs leading-relaxed text-muted-foreground"
+                >
                   <span className="mt-1.5 size-1 shrink-0 rounded-full bg-gold" aria-hidden="true" />
                   <span>{reason}</span>
-                </li>
+                </motion.li>
               ))}
             </ul>
           </div>
@@ -211,8 +224,11 @@ export default function MandiPage() {
               </thead>
               <tbody>
                 {top.map((option, index) => (
-                  <tr
-                    key={option.mandi.id}
+                  <motion.tr
+                    key={`${cropId}-${option.mandi.id}`}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, delay: index * 0.045, ease: EASE }}
                     className={cn(
                       'border-t border-border',
                       index === 0 ? 'bg-primary/[0.06]' : 'hover:bg-muted/50',
@@ -257,9 +273,11 @@ export default function MandiPage() {
                     <td className="px-3 py-3">
                       <div className="flex items-center justify-end gap-2">
                         <span className="hidden h-1.5 w-16 overflow-hidden rounded-full bg-muted sm:block">
-                          <span
+                          <motion.span
                             className="block h-full rounded-full bg-gold"
-                            style={{ width: `${option.mandi.demand}%` }}
+                            initial={{ width: 0 }}
+                            animate={{ width: `${option.mandi.demand}%` }}
+                            transition={{ duration: 0.7, delay: index * 0.045, ease: EASE }}
                           />
                         </span>
                         <span className="num w-6 text-right text-xs text-muted-foreground">
@@ -278,7 +296,7 @@ export default function MandiPage() {
                     >
                       {inr(option.net)}
                     </td>
-                  </tr>
+                  </motion.tr>
                 ))}
               </tbody>
             </table>

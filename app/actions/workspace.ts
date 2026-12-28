@@ -1,12 +1,10 @@
 'use server'
 
-import { headers } from 'next/headers'
-
-import { auth } from '@/lib/auth'
 import { CROPS, FARMER_BY_ID, type CropId } from '@/lib/data/up'
 import { db } from '@/lib/db'
 import { leafScans, workspacePrefs } from '@/lib/db/schema'
 import { DEFAULT_SCENARIOS, type ScenarioState } from '@/lib/engines/twin'
+import { getServerSession } from '@/lib/session'
 
 const SCENARIO_KEYS = ['rainDelay', 'disease', 'storageAnomaly', 'priceDip'] as const
 const MAX_HOLD_DAYS = 60
@@ -21,7 +19,7 @@ export interface SavedScan {
 }
 
 async function getUserId() {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getServerSession()
   if (!session?.user) throw new Error('Unauthorized')
   return session.user.id
 }

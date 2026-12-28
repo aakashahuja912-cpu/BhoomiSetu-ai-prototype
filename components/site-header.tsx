@@ -66,7 +66,7 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
           {signedIn ? (
             <Link
               href="/dashboard"
-              className="hidden h-10 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 md:inline-flex"
+              className="hidden h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 md:inline-flex"
             >
               Open dashboard
             </Link>
@@ -74,13 +74,13 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
             <>
               <Link
                 href="/sign-in"
-                className="hidden h-10 items-center rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:inline-flex"
+                className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-primary-container hover:text-on-primary-container md:inline-flex"
               >
                 Sign in
               </Link>
               <Link
                 href="/sign-up"
-                className="hidden h-10 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 md:inline-flex"
+                className="hidden h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 md:inline-flex"
               >
                 Create account
               </Link>

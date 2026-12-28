@@ -9,7 +9,6 @@ import {
   Snowflake,
   TrendingUp,
 } from 'lucide-react'
-import { headers } from 'next/headers'
 import Link from 'next/link'
 
 import { Capabilities } from '@/components/landing/capabilities'
@@ -20,15 +19,15 @@ import { LogoMark, Wordmark } from '@/components/logo'
 import { CountUp, CountUpCompact, Reveal, Stagger, StaggerItem } from '@/components/motion'
 import { SiteHeader } from '@/components/site-header'
 import { Note } from '@/components/ui/kit'
-import { auth } from '@/lib/auth'
 import { COLD_STORAGES, CROPS, DISTRICTS, FARMERS, MANDIS, rain7d } from '@/lib/data/up'
 import { DISEASES } from '@/lib/engines/cropvision'
 import { priceBand } from '@/lib/engines/market'
 import { DEFAULT_SCENARIOS, runTwin } from '@/lib/engines/twin'
 import { inr, signedPct } from '@/lib/format'
+import { getServerSession } from '@/lib/session'
 
 export default async function LandingPage() {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getServerSession()
   const signedIn = Boolean(session?.user)
 
   const lead = FARMERS[0]
@@ -95,13 +94,13 @@ export default async function LandingPage() {
     {
       icon: CloudRain,
       stat: `${(agraRain / agra.weather.rainNormal).toFixed(1)}×`,
-      label: 'normal rain in Agra’s harvest week',
+      label: 'normal rain in India’s harvest week',
       body: `${agraRain} mm is forecast against a ${agra.weather.rainNormal} mm normal, landing exactly as the potato crop is ready to lift. Wet lifting means bruising, curing loss and rots in store.`,
     },
     {
       icon: Snowflake,
       stat: `${Math.round((yamuna.usedT / yamuna.capacityT) * 100)}%`,
-      label: 'full at Agra’s nearest cold room',
+      label: 'full at the nearest cold room in India',
       body: `Yamuna Cold Chain has almost no headroom while Firozabad’s facility sits ${Math.round((100 - (firozabad.usedT / firozabad.capacityT) * 100))}% free. Nobody matching lots to chambers makes the connection.`,
     },
   ]
@@ -153,7 +152,7 @@ export default async function LandingPage() {
         />
 
         {/* live district ticker */}
-        <div className="marquee-shell overflow-hidden border-y border-border bg-foreground py-3 text-background">
+        <div className="marquee-shell overflow-hidden bg-brand py-3.5 text-brand-foreground">
           <div className="marquee-track">
             {[0, 1].map((copy) => (
               <div key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
@@ -252,7 +251,7 @@ export default async function LandingPage() {
                 <CountUp value={avgGainPct} decimals={1} prefix="+" suffix="%" />
               </p>
               <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-                Mean across the six profiles. The best case — a potato lot in Agra — reaches{' '}
+                Mean across the six profiles. The best case — a potato lot in India — reaches{' '}
                 {signedPct(bestPct)}.
               </p>
             </StaggerItem>
@@ -272,7 +271,7 @@ export default async function LandingPage() {
                 <CountUp value={diseaseCount} />
               </p>
               <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-                Catalogued across five UP crops for the demonstration classifier, each with symptoms
+                Catalogued across five Indian crops for the demonstration classifier, each with symptoms
                 and next steps.
               </p>
             </StaggerItem>
@@ -377,7 +376,7 @@ export default async function LandingPage() {
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[oklch(0.15_0.02_155/0.94)] via-[oklch(0.15_0.02_155/0.55)] to-[oklch(0.15_0.02_155/0.08)]"
+                className="absolute inset-0 bg-gradient-to-t from-[oklch(0.27_0.05_159/0.95)] via-[oklch(0.27_0.05_159/0.6)] to-[oklch(0.27_0.05_159/0.05)]"
               />
               <div className="absolute inset-x-0 bottom-0 p-6 md:p-10">
                 <p className="text-[11px] font-bold tracking-[0.16em] text-gold uppercase">
@@ -394,14 +393,14 @@ export default async function LandingPage() {
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
                     href="/dashboard"
-                    className="inline-flex h-12 items-center gap-2 rounded-2xl bg-white px-5 text-sm font-semibold text-[oklch(0.22_0.03_156)] transition-transform hover:-translate-y-0.5"
+                    className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-primary transition-transform hover:-translate-y-0.5"
                   >
                     Open the decision deck
                     <ArrowRight className="size-4" aria-hidden="true" />
                   </Link>
                   <Link
                     href="/dashboard/twin"
-                    className="inline-flex h-12 items-center gap-2 rounded-2xl border border-white/35 px-5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/10"
+                    className="inline-flex h-12 items-center gap-2 rounded-full border border-white/40 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10"
                   >
                     Load the jury walkthrough
                     <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -413,23 +412,23 @@ export default async function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-border bg-card/60">
+      <footer className="bg-brand text-brand-foreground">
         <div className="shell grid gap-8 py-10 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <Link href="/" className="flex items-center gap-2.5" aria-label="Bhoomi Setu home">
-              <LogoMark />
-              <Wordmark />
+              <LogoMark className="bg-white text-brand" />
+              <Wordmark inverted />
             </Link>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/75">
               From soil to market, intelligence at every step. Bhoomi Setu is a prototype
-              agricultural decision engine for Uttar Pradesh.
+              agricultural decision engine for India.
             </p>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-2 text-sm text-white/60">
               मिट्टी से मंडी तक — हर कदम पर एक साफ़ सलाह।
             </p>
           </div>
           <div>
-            <p className="eyebrow">Engines</p>
+            <p className="text-[11px] font-bold tracking-[0.16em] text-gold uppercase">Engines</p>
             <ul className="mt-3 space-y-2 text-sm">
               {[
                 { href: '/dashboard/cropvision', label: 'CropVision' },
@@ -441,7 +440,7 @@ export default async function LandingPage() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-muted-foreground transition-colors hover:text-foreground"
+                    className="text-white/75 transition-colors hover:text-white"
                   >
                     {link.label}
                   </Link>
@@ -450,7 +449,7 @@ export default async function LandingPage() {
             </ul>
           </div>
           <div>
-            <p className="eyebrow">Prototype</p>
+            <p className="text-[11px] font-bold tracking-[0.16em] text-gold uppercase">Prototype</p>
             <ul className="mt-3 space-y-2 text-sm">
               {[
                 { href: '/dashboard', label: 'KisanScore brief' },
@@ -461,7 +460,7 @@ export default async function LandingPage() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-muted-foreground transition-colors hover:text-foreground"
+                    className="text-white/75 transition-colors hover:text-white"
                   >
                     {link.label}
                   </Link>
@@ -470,7 +469,7 @@ export default async function LandingPage() {
             </ul>
           </div>
         </div>
-        <div className="shell flex flex-col gap-1 border-t border-border py-5 text-[11px] text-muted-foreground md:flex-row md:items-center md:justify-between">
+        <div className="shell flex flex-col gap-1 border-t border-white/15 py-5 text-[11px] text-white/65 md:flex-row md:items-center md:justify-between">
           <p>
             Illustrative seed data for rabi 2026–27 · not live mandi prices, weather or IoT readings.
           </p>
