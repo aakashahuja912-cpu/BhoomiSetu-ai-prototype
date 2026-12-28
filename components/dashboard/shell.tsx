@@ -1,15 +1,18 @@
 'use client'
 
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, Menu, X } from 'lucide-react'
+import { ArrowLeft, Check, CloudOff, LoaderCircle, LogOut, Menu, X } from 'lucide-react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
+import type { SavedScan } from '@/app/actions/workspace'
 import { LogoMark, Wordmark } from '@/components/logo'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { SelectField } from '@/components/ui/kit'
+import { signOut } from '@/lib/auth-client'
 import { CROPS, DISTRICT_BY_ID, FARMERS } from '@/lib/data/up'
+import type { ScenarioState } from '@/lib/engines/twin'
 import { NAV_GROUPS, type NavItem } from '@/lib/modules'
 import { cn } from '@/lib/utils'
 
@@ -51,7 +54,106 @@ function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void 
   )
 }
 
-function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+export interface ShellUser {
+  name: string
+  email: string
+}
+
+function SignOutButton({ onNavigate }: { onNavigate?: () => void }) {
+  const router = useRouter()
+  const [pending, setPending] = useState(false)
+
+  const handleSignOut = async () => {
+    if (pending) return
+    setPending(true)
+    try {
+      const result = await signOut()
+      if (result.error) console.error('[v0] sign out failed', result.error)
+    } catch (caught) {
+      console.error('[v0] sign out failed', caught)
+    }
+    onNavigate?.()
+    router.push('/sign-in')
+    router.refresh()
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={handleSignOut}
+      disabled={pending}
+      className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card text-xs font-semibold text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-70"
+    >
+      <LogOut className="size-3.5" aria-hidden="true" />
+      {pending ? 'Signing out…' : 'Sign out'}
+    </button>
+  )
+}
+
+function AccountBlock({ user, onNavigate }: { user: ShellUser; onNavigate?: () => void }) {
+  const initials =
+    user.name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? '')
+      .join('') || 'BS'
+
+  return (
+    <div className="rounded-xl border border-border bg-background/60 p-3">
+      <div className="flex items-center gap-2.5">
+        <span
+          aria-hidden="true"
+          className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/12 text-[11px] font-bold text-primary"
+        >
+          {initials}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-xs font-semibold">{user.name}</p>
+          <p className="truncate text-[11px] text-muted-foreground">{user.email}</p>
+        </div>
+      </div>
+      <div className="mt-3">
+        <SignOutButton onNavigate={onNavigate} />
+      </div>
+    </div>
+  )
+}
+
+function SaveStatus() {
+  const { saveState } = useDashboard()
+  if (saveState === 'idle') return null
+  const failed = saveState === 'error'
+  return (
+    <span
+      role="status"
+      aria-live="polite"
+      className={cn(
+        'hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium sm:inline-flex',
+        failed
+          ? 'border-risk-high/25 bg-risk-high/10 text-risk-high'
+          : 'border-border bg-card text-muted-foreground',
+      )}
+    >
+      {saveState === 'saving' ? (
+        <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
+      ) : failed ? (
+        <CloudOff className="size-3.5" aria-hidden="true" />
+      ) : (
+        <Check className="size-3.5 text-primary" aria-hidden="true" />
+      )}
+      {saveState === 'saving' ? 'Saving…' : failed ? 'Could not save' : 'Saved'}
+    </span>
+  )
+}
+
+function SidebarContent({
+  user,
+  onNavigate,
+}: {
+  user: ShellUser
+  onNavigate?: () => void
+}) {
   return (
     <div className="flex h-full min-h-0 flex-col gap-6 px-4 py-5">
       <Link href="/" onClick={onNavigate} className="flex items-center gap-3 px-1">
@@ -80,6 +182,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
 
       <div className="space-y-3">
+        <AccountBlock user={user} onNavigate={onNavigate} />
         <div className="rounded-xl border border-border bg-background/60 p-3.5">
           <p className="flex items-center gap-2 text-xs font-semibold">
             <span className="size-1.5 rounded-full bg-gold" aria-hidden="true" />
@@ -133,6 +236,7 @@ function Topbar({ onOpen }: { onOpen: () => void }) {
         </div>
 
         <div className="ml-auto flex items-center gap-2">
+          <SaveStatus />
           <SelectField
             id="farmer-profile"
             label="Farmer profile"
@@ -152,7 +256,7 @@ function Topbar({ onOpen }: { onOpen: () => void }) {
   )
 }
 
-function ShellInner({ children }: { children: React.ReactNode }) {
+function ShellInner({ children, user }: { children: React.ReactNode; user: ShellUser }) {
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -177,7 +281,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-svh bg-background lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
       <aside className="sticky top-0 hidden h-svh border-r border-border bg-sidebar lg:block">
-        <SidebarContent />
+        <SidebarContent user={user} />
       </aside>
 
       <AnimatePresence>
@@ -211,7 +315,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
-              <SidebarContent onNavigate={() => setMobileOpen(false)} />
+              <SidebarContent user={user} onNavigate={() => setMobileOpen(false)} />
             </motion.aside>
           </>
         )}
@@ -235,10 +339,29 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   )
 }
 
-export function DashboardShell({ children }: { children: React.ReactNode }) {
+export function DashboardShell({
+  children,
+  user,
+  initialFarmerId,
+  initialHoldDays,
+  initialScenarios,
+  initialScans,
+}: {
+  children: React.ReactNode
+  user: ShellUser
+  initialFarmerId: string | null
+  initialHoldDays: number | null
+  initialScenarios: ScenarioState | null
+  initialScans: SavedScan[]
+}) {
   return (
-    <DashboardProvider>
-      <ShellInner>{children}</ShellInner>
+    <DashboardProvider
+      initialFarmerId={initialFarmerId}
+      initialHoldDays={initialHoldDays}
+      initialScenarios={initialScenarios}
+      initialScans={initialScans}
+    >
+      <ShellInner user={user}>{children}</ShellInner>
     </DashboardProvider>
   )
 }

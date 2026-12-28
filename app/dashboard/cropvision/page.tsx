@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ScanResultCard } from '@/components/cropvision/result-card'
 import { useDashboard } from '@/components/dashboard/context'
 import { PageHeader, SeedBadge } from '@/components/dashboard/ui'
-import { Card, Note, SelectField } from '@/components/ui/kit'
+import { Badge, Card, Note, SelectField, healthTone } from '@/components/ui/kit'
 import { CROPS, CROP_LIST, type CropId } from '@/lib/data/up'
 import {
   type ClassificationResult,
@@ -23,8 +23,16 @@ type Phase = 'idle' | 'scanning' | 'done'
 
 const CANVAS_SIZE = 256
 
+const scanTime = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'short',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: 'Asia/Kolkata',
+})
+
 export default function CropVisionPage() {
-  const { farmer, scan, setScan } = useDashboard()
+  const { farmer, scan, recordScan, scans } = useDashboard()
   const [cropId, setCropId] = useState<CropId>(farmer.crop)
   const [imageSrc, setImageSrc] = useState<string | null>(null)
   const [imageName, setImageName] = useState('')
@@ -75,7 +83,7 @@ export default function CropVisionPage() {
 
       setResult(classification)
       setPhase('done')
-      setScan({
+      void recordScan({
         cropId: nextCrop,
         conditionName: classification.condition.name,
         confidence: classification.confidence,
@@ -86,7 +94,7 @@ export default function CropVisionPage() {
       setError(caught instanceof Error ? caught.message : 'Something went wrong while reading the photo.')
       setPhase('idle')
     }
-  }, [setScan])
+  }, [recordScan])
 
   const handleFile = (file: File | undefined) => {
     if (!file) return
@@ -418,6 +426,34 @@ export default function CropVisionPage() {
                   before spending on treatment.
                 </Note>
               </div>
+            </Card>
+          ) : null}
+
+          {scans.length > 0 ? (
+            <Card className="p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold">Saved scans</h2>
+                <span className="text-[11px] text-muted-foreground">
+                  Kept in your account · {scans.length} of the latest 8
+                </span>
+              </div>
+              <ul className="mt-2 divide-y divide-border">
+                {scans.map((item) => (
+                  <li key={item.id} className="flex items-center gap-3 py-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold">
+                        {CROPS[item.cropId].name} · {item.conditionName}
+                      </span>
+                      <span className="block text-[11px] text-muted-foreground">
+                        {scanTime.format(new Date(item.createdAt))} · {item.confidence}% confidence
+                      </span>
+                    </span>
+                    <Badge tone={healthTone(item.healthScore)}>
+                      Health {item.healthScore}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
             </Card>
           ) : null}
         </div>

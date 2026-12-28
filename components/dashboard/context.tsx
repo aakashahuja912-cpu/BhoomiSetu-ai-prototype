@@ -1,7 +1,16 @@
 'use client'
 
-import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 
+import { type SavedScan, saveLeafScan, saveWorkspacePrefs } from '@/app/actions/workspace'
 import {
   CROPS,
   type Crop,
@@ -21,6 +30,8 @@ import {
   type ScenarioState,
 } from '@/lib/engines/twin'
 
+export type SaveState = 'idle' | 'saving' | 'saved' | 'error'
+
 interface DashboardContextValue {
   farmerId: string
   selectFarmer: (id: string) => void
@@ -35,20 +46,102 @@ interface DashboardContextValue {
   setHoldDays: (days: number) => void
   scan: ScanContext | null
   setScan: (scan: ScanContext | null) => void
+  recordScan: (scan: ScanContext) => Promise<void>
+  scans: SavedScan[]
+  saveState: SaveState
+}
+
+interface DashboardProviderProps {
+  children: React.ReactNode
+  initialFarmerId: string | null
+  initialHoldDays: number | null
+  initialScenarios: ScenarioState | null
+  initialScans: SavedScan[]
 }
 
 const DashboardContext = createContext<DashboardContextValue | null>(null)
 
-export function DashboardProvider({ children }: { children: React.ReactNode }) {
-  const [farmerId, setFarmerId] = useState(FARMERS[0].id)
-  const [scenarios, setScenarios] = useState<ScenarioState>(DEFAULT_SCENARIOS)
-  const [holdDays, setHoldDays] = useState(() => defaultHoldDays(CROPS[FARMERS[0].crop].id))
-  const [scan, setScan] = useState<ScanContext | null>(null)
+function mergeScenarios(stored: ScenarioState | null): ScenarioState {
+  if (!stored) return DEFAULT_SCENARIOS
+  return {
+    rainDelay:
+      typeof stored.rainDelay === 'boolean' ? stored.rainDelay : DEFAULT_SCENARIOS.rainDelay,
+    disease: typeof stored.disease === 'boolean' ? stored.disease : DEFAULT_SCENARIOS.disease,
+    storageAnomaly:
+      typeof stored.storageAnomaly === 'boolean'
+        ? stored.storageAnomaly
+        : DEFAULT_SCENARIOS.storageAnomaly,
+    priceDip: typeof stored.priceDip === 'boolean' ? stored.priceDip : DEFAULT_SCENARIOS.priceDip,
+  }
+}
+
+export function DashboardProvider({
+  children,
+  initialFarmerId,
+  initialHoldDays,
+  initialScenarios,
+  initialScans,
+}: DashboardProviderProps) {
+  const initialFarmer = (initialFarmerId && FARMER_BY_ID[initialFarmerId]) || FARMERS[0]
+  const initialScanList = initialScans ?? []
+  const startingScenarios = mergeScenarios(initialScenarios)
+  const startingHoldDays =
+    typeof initialHoldDays === 'number'
+      ? Math.min(60, Math.max(0, initialHoldDays))
+      : defaultHoldDays(CROPS[initialFarmer.crop].id)
+  const [farmerId, setFarmerId] = useState(initialFarmer.id)
+  const [scenarios, setScenarios] = useState<ScenarioState>(startingScenarios)
+  const [holdDays, setHoldDays] = useState(startingHoldDays)
+  const [scans, setScans] = useState<SavedScan[]>(initialScanList)
+  const [scan, setScan] = useState<ScanContext | null>(() => {
+    const match = initialScanList.find((item) => item.cropId === initialFarmer.crop)
+    return match
+      ? {
+          cropId: match.cropId,
+          conditionName: match.conditionName,
+          confidence: match.confidence,
+          healthScore: match.healthScore,
+        }
+      : null
+  })
+  const [saveState, setSaveState] = useState<SaveState>('idle')
+  const lastSaved = useRef(
+    JSON.stringify({
+      farmerId: initialFarmer.id,
+      holdDays: startingHoldDays,
+      scenarios: startingScenarios,
+    }),
+  )
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const farmer = FARMER_BY_ID[farmerId] ?? FARMERS[0]
   const crop = CROPS[farmer.crop]
   const district = DISTRICT_BY_ID[farmer.districtId]
   const qtyQtl = useMemo(() => estimatedQty(farmer), [farmer])
+
+  useEffect(() => {
+    const payload = { farmerId, holdDays, scenarios }
+    const serialized = JSON.stringify(payload)
+    if (serialized === lastSaved.current) {
+      setSaveState((previous) => (previous === 'saving' ? 'saved' : previous))
+      return
+    }
+    setSaveState('saving')
+    if (saveTimer.current) clearTimeout(saveTimer.current)
+    saveTimer.current = setTimeout(async () => {
+      try {
+        await saveWorkspacePrefs(payload)
+        lastSaved.current = serialized
+        setSaveState('saved')
+      } catch (caught) {
+        console.error('[v0] saving workspace preferences failed', caught)
+        setSaveState('error')
+      }
+    }, 400)
+    return () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current)
+    }
+  }, [farmerId, holdDays, scenarios])
 
   const selectFarmer = useCallback((id: string) => {
     const next = FARMER_BY_ID[id]
@@ -84,6 +177,23 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     })
   }, [farmer.harvestDate])
 
+  const recordScan = useCallback(async (next: ScanContext) => {
+    setScan(next)
+    try {
+      const saved = await saveLeafScan({
+        cropId: next.cropId,
+        conditionName: next.conditionName,
+        confidence: next.confidence,
+        healthScore: next.healthScore,
+      })
+      setScans((previous) =>
+        [saved, ...previous.filter((item) => item.id !== saved.id)].slice(0, 8),
+      )
+    } catch (caught) {
+      console.error('[v0] saving leaf scan failed', caught)
+    }
+  }, [])
+
   const value = useMemo<DashboardContextValue>(
     () => ({
       farmerId,
@@ -99,6 +209,9 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       setHoldDays,
       scan,
       setScan,
+      recordScan,
+      scans,
+      saveState,
     }),
     [
       farmerId,
@@ -112,6 +225,9 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       resetScenarios,
       holdDays,
       scan,
+      recordScan,
+      scans,
+      saveState,
     ],
   )
 

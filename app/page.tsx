@@ -9,6 +9,7 @@ import {
   Snowflake,
   TrendingUp,
 } from 'lucide-react'
+import { headers } from 'next/headers'
 import Link from 'next/link'
 
 import { Capabilities } from '@/components/landing/capabilities'
@@ -19,13 +20,17 @@ import { LogoMark, Wordmark } from '@/components/logo'
 import { CountUp, CountUpCompact, Reveal, Stagger, StaggerItem } from '@/components/motion'
 import { SiteHeader } from '@/components/site-header'
 import { Note } from '@/components/ui/kit'
+import { auth } from '@/lib/auth'
 import { COLD_STORAGES, CROPS, DISTRICTS, FARMERS, MANDIS, rain7d } from '@/lib/data/up'
 import { DISEASES } from '@/lib/engines/cropvision'
 import { priceBand } from '@/lib/engines/market'
 import { DEFAULT_SCENARIOS, runTwin } from '@/lib/engines/twin'
 import { inr, signedPct } from '@/lib/format'
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const session = await auth.api.getSession({ headers: await headers() })
+  const signedIn = Boolean(session?.user)
+
   const lead = FARMERS[0]
   const leadTwin = runTwin({ farmer: lead, scenarios: DEFAULT_SCENARIOS })
   const profiles = FARMERS.map((farmer) => runTwin({ farmer, scenarios: DEFAULT_SCENARIOS }))
@@ -134,7 +139,7 @@ export default function LandingPage() {
 
   return (
     <div className="relative min-h-svh overflow-x-clip">
-      <SiteHeader />
+      <SiteHeader signedIn={signedIn} />
 
       <main id="main">
         <Hero
