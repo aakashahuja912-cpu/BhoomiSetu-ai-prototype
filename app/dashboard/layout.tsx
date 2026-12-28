@@ -1,14 +1,13 @@
 import { desc, eq } from 'drizzle-orm'
 import type { Metadata } from 'next'
-import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 import { DashboardShell } from '@/components/dashboard/shell'
-import { auth } from '@/lib/auth'
 import { CROPS, type CropId, FARMER_BY_ID } from '@/lib/data/up'
 import { db } from '@/lib/db'
 import { leafScans, workspacePrefs } from '@/lib/db/schema'
 import type { ScenarioState } from '@/lib/engines/twin'
+import { getServerSession } from '@/lib/session'
 
 export const metadata: Metadata = {
   title: 'Decision deck',
@@ -17,7 +16,7 @@ export const metadata: Metadata = {
 }
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getServerSession()
   if (!session?.user) redirect('/sign-in')
 
   const userId = session.user.id

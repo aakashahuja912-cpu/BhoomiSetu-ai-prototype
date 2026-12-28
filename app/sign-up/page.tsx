@@ -1,10 +1,9 @@
 import type { Metadata } from 'next'
-import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 import { AuthForm } from '@/components/auth-form'
 import { AuthShell } from '@/components/auth-shell'
-import { auth } from '@/lib/auth'
+import { getServerSession } from '@/lib/session'
 
 export const metadata: Metadata = {
   title: 'Create account',
@@ -13,7 +12,7 @@ export const metadata: Metadata = {
 }
 
 export default async function SignUpPage() {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getServerSession()
   if (session?.user) redirect('/dashboard')
 
   return (
