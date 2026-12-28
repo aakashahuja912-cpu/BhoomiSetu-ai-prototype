@@ -17,6 +17,7 @@ import { NAV_GROUPS, type NavItem } from '@/lib/modules'
 import { cn } from '@/lib/utils'
 
 import { DashboardProvider, useDashboard } from './context'
+import { MobileNav } from './mobile-nav'
 
 function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }) {
   const pathname = usePathname()
@@ -321,10 +322,10 @@ function ShellInner({ children, user }: { children: React.ReactNode; user: Shell
 
       <div className="flex min-w-0 flex-col">
         <Topbar onOpen={() => setMobileOpen(true)} />
-        <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 py-6 md:px-8 md:py-8">
+        <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 pt-6 pb-24 md:px-8 md:pt-8 lg:pb-8">
           {children}
         </main>
-        <footer className="mx-auto w-full max-w-[1240px] px-4 pb-8 md:px-8">
+        <footer className="mx-auto w-full max-w-[1240px] px-4 pb-24 md:px-8 lg:pb-8">
           <div className="hairline mb-4" />
           <p className="text-[11px] leading-relaxed text-muted-foreground">
             Bhoomi Setu prototype · prices, weather, yields and cold-store readings are illustrative
@@ -333,6 +334,8 @@ function ShellInner({ children, user }: { children: React.ReactNode; user: Shell
           </p>
         </footer>
       </div>
+
+      <MobileNav onOpenNav={() => setMobileOpen(true)} />
     </div>
   )
 }

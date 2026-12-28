@@ -49,7 +49,7 @@ export default function OverviewPage() {
         <SeedBadge />
         <Link
           href="/dashboard/twin"
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:h-10 sm:w-auto"
         >
           Run the Digital Twin
           <ArrowRight className="size-4" aria-hidden="true" />
