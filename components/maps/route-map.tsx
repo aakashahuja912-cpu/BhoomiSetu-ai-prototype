@@ -1,0 +1,130 @@
+'use client'
+
+import 'leaflet/dist/leaflet.css'
+
+import L from 'leaflet'
+import { useEffect } from 'react'
+import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap } from 'react-leaflet'
+
+import type { RouteOption, RoutePlan } from '@/lib/engines/routes'
+import { inr } from '@/lib/format'
+
+const COLORS = {
+  direct: '#2f7d4f',
+  cold: '#2f8f9d',
+  muted: '#8d8a80',
+  gold: '#d99a1f',
+}
+
+function pinIcon(label: string, tone: 'ink' | 'teal' | 'gold', pulse = false) {
+  return L.divIcon({
+    className: 'border-0 bg-transparent',
+    html: `<div class="map-pin" data-tone="${tone}"${pulse ? ' data-pulse="true"' : ''}><span>${label}</span></div>`,
+    iconSize: [30, 30],
+    iconAnchor: [15, 28],
+    tooltipAnchor: [0, -26],
+  })
+}
+
+function FitBounds({ points }: { points: [number, number][] }) {
+  const map = useMap()
+  const key = points.map((point) => point.join(',')).join('|')
+
+  useEffect(() => {
+    if (points.length === 0) return
+    if (points.length === 1) {
+      map.setView(points[0], 10)
+      return
+    }
+    map.fitBounds(L.latLngBounds(points), { padding: [44, 44], maxZoom: 11 })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, key])
+
+  return null
+}
+
+export default function RouteMap({
+  plan,
+  selected,
+}: {
+  plan: RoutePlan
+  selected: RouteOption
+}) {
+  const path = selected.waypoints.map(
+    (waypoint) => [waypoint.lat, waypoint.lng] as [number, number],
+  )
+  const otherMandis = plan.options
+    .filter((option) => option.kind === 'direct' && option.mandi.id !== selected.mandi.id)
+    .slice(0, 4)
+
+  return (
+    <MapContainer
+      center={path[0]}
+      zoom={9}
+      scrollWheelZoom={false}
+      className="h-full w-full"
+      attributionControl
+    >
+      <TileLayer
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      />
+      <FitBounds points={path} />
+
+      {otherMandis.map((option) => (
+        <CircleMarker
+          key={option.mandi.id}
+          center={[option.mandi.lat, option.mandi.lng]}
+          radius={6}
+          pathOptions={{
+            color: COLORS.muted,
+            fillColor: '#c9c5b6',
+            fillOpacity: 0.9,
+            weight: 1.5,
+          }}
+        >
+          <Tooltip direction="top" offset={[0, -6]}>
+            <span className="font-semibold">{option.mandi.name}</span>
+            <br />
+            {option.distanceKm} km · net {inr(option.net)}
+          </Tooltip>
+        </CircleMarker>
+      ))}
+
+      <Polyline
+        positions={path}
+        pathOptions={{
+          color: selected.kind === 'cold-chain' ? COLORS.cold : COLORS.direct,
+          weight: 4,
+          opacity: 0.9,
+          dashArray: '10 10',
+          className: 'dash-flow',
+        }}
+      />
+
+      {selected.waypoints.map((waypoint, index) => (
+        <Marker
+          key={`${waypoint.role}-${index}`}
+          position={[waypoint.lat, waypoint.lng]}
+          icon={pinIcon(
+            waypoint.role === 'farm' ? 'F' : waypoint.role === 'storage' ? 'S' : 'M',
+            waypoint.role === 'farm' ? 'ink' : waypoint.role === 'storage' ? 'teal' : 'gold',
+            waypoint.role === 'mandi',
+          )}
+        >
+          <Tooltip direction="top" offset={[0, -28]}>
+            <span className="font-semibold">
+              {waypoint.role === 'farm'
+                ? 'Farm'
+                : waypoint.role === 'storage'
+                  ? 'Cold storage'
+                  : 'Destination mandi'}
+            </span>
+            <br />
+            {waypoint.label}
+          </Tooltip>
+        </Marker>
+      ))}
+    </MapContainer>
+  )
+}
