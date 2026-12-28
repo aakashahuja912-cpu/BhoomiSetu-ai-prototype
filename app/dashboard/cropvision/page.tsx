@@ -51,6 +51,25 @@ export default function CropVisionPage() {
     }
   }, [])
 
+  const clearImage = useCallback(() => {
+    runIdRef.current++
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current)
+      objectUrlRef.current = null
+    }
+    setImageSrc(null)
+    setImageName('')
+    setResult(null)
+    setPhase('idle')
+    setError(null)
+  }, [])
+
+  // Follow the active farmer profile's crop, the same way the other modules do.
+  useEffect(() => {
+    setCropId(farmer.crop)
+    clearImage()
+  }, [farmer.crop, clearImage])
+
   const analyse = useCallback(async (src: string, nextCrop: CropId) => {
     const runId = ++runIdRef.current
     setPhase('scanning')
@@ -127,22 +146,11 @@ export default function CropVisionPage() {
     if (imageSrc) void analyse(imageSrc, nextCrop)
   }
 
-  const clearImage = () => {
-    runIdRef.current++
-    if (objectUrlRef.current) {
-      URL.revokeObjectURL(objectUrlRef.current)
-      objectUrlRef.current = null
-    }
-    setImageSrc(null)
-    setImageName('')
-    setResult(null)
-    setPhase('idle')
-    setError(null)
-  }
-
   const crop = CROPS[cropId]
+  const cropMatchesFarmer = cropId === farmer.crop
   const sentToTwin = Boolean(
-    scan &&
+    cropMatchesFarmer &&
+      scan &&
       result &&
       scan.cropId === cropId &&
       scan.conditionName === result.condition.name &&
@@ -258,6 +266,8 @@ export default function CropVisionPage() {
               id="leaf-file"
               type="file"
               accept="image/*"
+              aria-label="Upload a leaf photo"
+              tabIndex={-1}
               className="sr-only"
               onChange={(event) => {
                 handleFile(event.target.files?.[0])
@@ -390,6 +400,14 @@ export default function CropVisionPage() {
           {phase !== 'scanning' && result ? (
             <>
               <ScanResultCard result={result} cropName={crop.name} sentToTwin={sentToTwin} />
+              {!cropMatchesFarmer ? (
+                <Note tone="gold">
+                  <strong className="font-semibold">Not applied to your Digital Twin yet.</strong>{' '}
+                  This scan is saved for {crop.name}, while your active profile ({farmer.name})
+                  grows {CROPS[farmer.crop].name}. Switch to a {crop.name} profile in the top bar to
+                  see it in the chain.
+                </Note>
+              ) : null}
               <Note tone="muted">
                 A scan is held against the crop it was run on. Switch the farmer profile in the top
                 bar and the scan stays only when the crop matches. Re-scan after rain or a week of

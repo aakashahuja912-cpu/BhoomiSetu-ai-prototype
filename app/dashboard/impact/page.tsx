@@ -134,7 +134,7 @@ export default function ImpactPage() {
           <Badge tone="muted">Simulated · not field data</Badge>
         </div>
 
-        <div className="scroll-slim overflow-x-auto px-2 pb-4 md:px-4">
+        <div className="scroll-slim relative overflow-x-auto px-2 pb-4 md:px-4">
           <table className="w-full min-w-[860px] border-collapse text-sm">
             <caption className="sr-only">
               Estimated baseline and optimised net realisation for each seeded farmer profile
