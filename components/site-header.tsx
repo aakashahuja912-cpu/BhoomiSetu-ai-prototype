@@ -16,7 +16,7 @@ const LINKS = [
   { href: '#architecture', label: 'Architecture' },
 ]
 
-export function SiteHeader() {
+export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
 
@@ -63,12 +63,29 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           <ThemeToggle variant="pill" className="hidden sm:flex" />
           <ThemeToggle className="sm:hidden" />
-          <Link
-            href="/dashboard"
-            className="hidden h-10 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 md:inline-flex"
-          >
-            Open dashboard
-          </Link>
+          {signedIn ? (
+            <Link
+              href="/dashboard"
+              className="hidden h-10 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 md:inline-flex"
+            >
+              Open dashboard
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/sign-in"
+                className="hidden h-10 items-center rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:inline-flex"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/sign-up"
+                className="hidden h-10 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 md:inline-flex"
+              >
+                Create account
+              </Link>
+            </>
+          )}
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}
@@ -102,13 +119,32 @@ export function SiteHeader() {
                   {link.label}
                 </a>
               ))}
-              <Link
-                href="/dashboard"
-                onClick={() => setOpen(false)}
-                className="mt-2 inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
-              >
-                Open the decision deck
-              </Link>
+              {signedIn ? (
+                <Link
+                  href="/dashboard"
+                  onClick={() => setOpen(false)}
+                  className="mt-2 inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                >
+                  Open the decision deck
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    href="/sign-in"
+                    onClick={() => setOpen(false)}
+                    className="mt-2 inline-flex h-11 items-center justify-center rounded-xl border border-border px-4 text-sm font-semibold text-foreground"
+                  >
+                    Sign in
+                  </Link>
+                  <Link
+                    href="/sign-up"
+                    onClick={() => setOpen(false)}
+                    className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                  >
+                    Create an account
+                  </Link>
+                </>
+              )}
             </div>
           </motion.nav>
         ) : null}

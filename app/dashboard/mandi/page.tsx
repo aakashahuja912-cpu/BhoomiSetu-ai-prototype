@@ -194,7 +194,7 @@ export default function MandiPage() {
             </Badge>
           </div>
 
-          <div className="scroll-slim overflow-x-auto px-2 pb-4 md:px-4">
+          <div className="scroll-slim relative overflow-x-auto px-2 pb-4 md:px-4">
             <table className="w-full min-w-[600px] border-collapse text-sm">
               <caption className="sr-only">
                 Mandis ranked by estimated net realisation for {crop.name}
@@ -389,7 +389,7 @@ export default function MandiPage() {
                 value={qty}
                 min={25}
                 max={maxQty}
-                step={25}
+                step={1}
                 onChange={setQty}
                 valueLabel={`${num(qty)} qtl`}
                 hint={`${Math.ceil(qty / 90)} truck${Math.ceil(qty / 90) > 1 ? 's' : ''} of 90 qtl`}
