@@ -9,6 +9,30 @@ import { authClient } from '@/lib/auth-client'
 
 type Mode = 'sign-in' | 'sign-up'
 
+type AuthError = { code?: string; message?: string; status?: number }
+
+const SIGN_UP_ERROR_MESSAGES: Record<string, string> = {
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'An account already exists for this email. Sign in instead.',
+  USER_ALREADY_EXISTS: 'An account already exists for this email. Sign in instead.',
+  PASSWORD_TOO_SHORT: 'Passwords need at least 8 characters.',
+  PASSWORD_TOO_LONG: 'That password is too long. Use 128 characters or fewer.',
+  INVALID_EMAIL: 'Enter a valid email address.',
+}
+
+function describeAuthError(mode: Mode, error: AuthError): string {
+  const code = error.code?.toUpperCase() ?? ''
+  const message = error.message?.toLowerCase() ?? ''
+
+  if (mode === 'sign-up') {
+    if (code in SIGN_UP_ERROR_MESSAGES) return SIGN_UP_ERROR_MESSAGES[code]
+    if (message.includes('already exists')) return SIGN_UP_ERROR_MESSAGES.USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL
+    if (message.includes('password')) return 'That password cannot be used. Use 8 or more characters.'
+    return 'We could not create your account. Try again in a moment.'
+  }
+
+  return 'Those details did not match an account. Check your email and password and try again.'
+}
+
 const COPY: Record<
   Mode,
   { title: string; subtitle: string; submit: string; busy: string; swap: string; swapHref: string }
@@ -66,12 +90,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
           : await authClient.signIn.email({ email: trimmedEmail, password })
 
       if (result.error) {
-        console.error('[v0] auth request failed', result.error.status, result.error.message)
-        setError(
-          mode === 'sign-up'
-            ? 'We could not create an account with those details. Try a different email or a stronger password.'
-            : 'Those details did not match an account. Check your email and password and try again.',
-        )
+        console.error('[v0] auth request failed', result.error.status, result.error.code, result.error.message)
+        setError(describeAuthError(mode, result.error))
         setPending(false)
         return
       }
