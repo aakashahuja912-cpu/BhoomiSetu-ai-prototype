@@ -1,7 +1,14 @@
 'use client'
 
-import { animate, motion, useInView } from 'framer-motion'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import {
+  animate,
+  motion,
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from 'framer-motion'
+import { type ReactNode, useEffect, useRef } from 'react'
 
 import { inr, inrCompact } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -100,33 +107,33 @@ export function CountUp({
 }) {
   const ref = useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, amount: 0.5 })
-  const current = useRef(0)
-  const [display, setDisplay] = useState(0)
+  const reduceMotion = useReducedMotion()
+  // The tween writes straight to the motion value's text node, so counting up
+  // never re-renders React (several of these run at once on the dashboard).
+  const count = useMotionValue(0)
+  const display = useTransform(count, (latest) =>
+    format
+      ? format(latest)
+      : latest.toLocaleString('en-IN', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
+        }),
+  )
 
   useEffect(() => {
     if (!inView) return
-    const controls = animate(current.current, value, {
-      duration,
-      ease: EASE,
-      onUpdate: (latest) => {
-        current.current = latest
-        setDisplay(latest)
-      },
-    })
+    if (reduceMotion) {
+      count.set(value)
+      return
+    }
+    const controls = animate(count, value, { duration, ease: EASE })
     return () => controls.stop()
-  }, [inView, value, duration])
-
-  const formatted = format
-    ? format(display)
-    : display.toLocaleString('en-IN', {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals,
-      })
+  }, [inView, value, duration, count, reduceMotion])
 
   return (
     <span ref={ref} className={cn('num', className)}>
       {prefix}
-      {formatted}
+      <motion.span>{display}</motion.span>
       {suffix}
     </span>
   )

@@ -370,7 +370,7 @@ export default function MandiPage() {
                   strokeWidth={2}
                   strokeDasharray="5 4"
                   dot={false}
-                  animationDuration={900}
+                  isAnimationActive={false}
                 />
                 <Line
                   type="monotone"
@@ -379,7 +379,7 @@ export default function MandiPage() {
                   strokeWidth={2.4}
                   dot={{ r: 2.5, strokeWidth: 0, fill: 'var(--chart-2)' }}
                   activeDot={{ r: 4 }}
-                  animationDuration={900}
+                  isAnimationActive={false}
                 />
               </LineChart>
             </ResponsiveContainer>

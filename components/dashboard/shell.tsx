@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, Check, CloudOff, LoaderCircle, LogOut, Menu, X } from 'lucide-react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 import type { SavedScan } from '@/app/actions/workspace'
@@ -16,7 +16,7 @@ import type { ScenarioState } from '@/lib/engines/twin'
 import { NAV_GROUPS, type NavItem } from '@/lib/modules'
 import { cn } from '@/lib/utils'
 
-import { DashboardProvider, useDashboard } from './context'
+import { DashboardProvider, useDashboard, useSaveState } from './context'
 import { MobileNav } from './mobile-nav'
 
 function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }) {
@@ -59,7 +59,6 @@ export interface ShellUser {
 }
 
 function SignOutButton({ onNavigate }: { onNavigate?: () => void }) {
-  const router = useRouter()
   const [pending, setPending] = useState(false)
 
   const handleSignOut = async () => {
@@ -72,8 +71,7 @@ function SignOutButton({ onNavigate }: { onNavigate?: () => void }) {
       console.error('[v0] sign out failed', caught)
     }
     onNavigate?.()
-    router.push('/sign-in')
-    router.refresh()
+    window.location.assign('/sign-in')
   }
 
   return (
@@ -120,7 +118,7 @@ function AccountBlock({ user, onNavigate }: { user: ShellUser; onNavigate?: () =
 }
 
 function SaveStatus() {
-  const { saveState } = useDashboard()
+  const saveState = useSaveState()
   if (saveState === 'idle') return null
   const failed = saveState === 'error'
   return (

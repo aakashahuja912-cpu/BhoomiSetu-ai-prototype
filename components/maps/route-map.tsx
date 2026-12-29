@@ -47,6 +47,10 @@ function FitBounds({ points }: { points: [number, number][] }) {
     }
     // Glide to the newly selected route instead of snapping.
     map.flyToBounds(bounds, { padding: [44, 44], maxZoom: 11, duration: 0.8 })
+    // Cancel the glide if the panel unmounts mid-animation; Leaflet throws on a detached map otherwise.
+    return () => {
+      map.stop()
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, key])
 

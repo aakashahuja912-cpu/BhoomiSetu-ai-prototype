@@ -19,6 +19,12 @@ export const auth = betterAuth({
     ...(process.env.NODE_ENV === 'development'
       ? [
           'http://localhost:3000',
+          // The v0 preview panel loads the dev server from a per-workspace
+          // https://workspace-*.v0.build URL and/or its sandbox
+          // https://sb-*.vercel.run URL; neither is exposed through the
+          // V0_* env vars in this workspace.
+          'https://*.v0.build',
+          'https://*.vercel.run',
           ...(process.env.V0_RUNTIME_URL ? [process.env.V0_RUNTIME_URL] : []),
           ...(process.env.V0_DEV_APP_URL ? [process.env.V0_DEV_APP_URL] : []),
           ...(process.env.V0_BUILD_URL ? [process.env.V0_BUILD_URL] : []),
@@ -41,11 +47,14 @@ export const auth = betterAuth({
   ...(process.env.NODE_ENV === 'development'
     ? {
         advanced: {
-          // In dev (v0 preview iframe), force cross-site cookies so the
-          // session cookie is stored by the browser.
+          // In dev (v0 preview iframe), the app is embedded cross-site inside
+          // v0.app. SameSite=None; Secure allows the session cookie there, and
+          // Partitioned (CHIPS) keeps it working for browsers that block
+          // unpartitioned third-party cookies.
           defaultCookieAttributes: {
             sameSite: 'none' as const,
             secure: true,
+            partitioned: true,
           },
         },
       }

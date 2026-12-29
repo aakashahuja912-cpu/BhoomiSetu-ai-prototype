@@ -48,7 +48,6 @@ interface DashboardContextValue {
   setScan: (scan: ScanContext | null) => void
   recordScan: (scan: ScanContext) => Promise<void>
   scans: SavedScan[]
-  saveState: SaveState
 }
 
 interface DashboardProviderProps {
@@ -60,6 +59,9 @@ interface DashboardProviderProps {
 }
 
 const DashboardContext = createContext<DashboardContextValue | null>(null)
+// Kept apart from the main context: the "Saving… → Saved" badge changes on
+// every preference change, and it should not re-render the whole decision deck.
+const SaveStateContext = createContext<SaveState>('idle')
 
 function mergeScenarios(stored: ScenarioState | null): ScenarioState {
   if (!stored) return DEFAULT_SCENARIOS
@@ -211,7 +213,6 @@ export function DashboardProvider({
       setScan,
       recordScan,
       scans,
-      saveState,
     }),
     [
       farmerId,
@@ -227,11 +228,14 @@ export function DashboardProvider({
       scan,
       recordScan,
       scans,
-      saveState,
     ],
   )
 
-  return <DashboardContext.Provider value={value}>{children}</DashboardContext.Provider>
+  return (
+    <DashboardContext.Provider value={value}>
+      <SaveStateContext.Provider value={saveState}>{children}</SaveStateContext.Provider>
+    </DashboardContext.Provider>
+  )
 }
 
 export function useDashboard() {
@@ -240,4 +244,8 @@ export function useDashboard() {
     throw new Error('useDashboard must be used inside DashboardProvider')
   }
   return context
+}
+
+export function useSaveState() {
+  return useContext(SaveStateContext)
 }
