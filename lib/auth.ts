@@ -19,6 +19,11 @@ export const auth = betterAuth({
     ...(process.env.NODE_ENV === 'development'
       ? [
           'http://localhost:3000',
+          // The v0 preview panel loads the dev server through a per-workspace
+          // https://workspace-*.v0.build URL that never appears in process.env.
+          'https://*.v0.build',
+          'https://*.v0.app',
+          'https://*.v0.dev',
           ...(process.env.V0_RUNTIME_URL ? [process.env.V0_RUNTIME_URL] : []),
           ...(process.env.V0_DEV_APP_URL ? [process.env.V0_DEV_APP_URL] : []),
           ...(process.env.V0_BUILD_URL ? [process.env.V0_BUILD_URL] : []),
