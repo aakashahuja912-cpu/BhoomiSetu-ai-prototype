@@ -248,7 +248,7 @@ export default function ClimatePage() {
                     fillOpacity={0.55}
                     radius={[4, 4, 0, 0]}
                     barSize={16}
-                    animationDuration={800}
+                    isAnimationActive={false}
                   />
                   <Line
                     yAxisId="temp"
@@ -259,7 +259,7 @@ export default function ClimatePage() {
                     strokeWidth={2.2}
                     dot={{ r: 2.5, strokeWidth: 0, fill: 'var(--chart-3)' }}
                     activeDot={{ r: 4 }}
-                    animationDuration={900}
+                    isAnimationActive={false}
                   />
                   <Line
                     yAxisId="temp"
@@ -270,7 +270,7 @@ export default function ClimatePage() {
                     strokeWidth={2.2}
                     dot={{ r: 2.5, strokeWidth: 0, fill: 'var(--chart-4)' }}
                     activeDot={{ r: 4 }}
-                    animationDuration={900}
+                    isAnimationActive={false}
                   />
                 </ComposedChart>
               </ResponsiveContainer>

@@ -16,7 +16,7 @@ import type { ScenarioState } from '@/lib/engines/twin'
 import { NAV_GROUPS, type NavItem } from '@/lib/modules'
 import { cn } from '@/lib/utils'
 
-import { DashboardProvider, useDashboard } from './context'
+import { DashboardProvider, useDashboard, useSaveState } from './context'
 import { MobileNav } from './mobile-nav'
 
 function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }) {
@@ -118,7 +118,7 @@ function AccountBlock({ user, onNavigate }: { user: ShellUser; onNavigate?: () =
 }
 
 function SaveStatus() {
-  const { saveState } = useDashboard()
+  const saveState = useSaveState()
   if (saveState === 'idle') return null
   const failed = saveState === 'error'
   return (
