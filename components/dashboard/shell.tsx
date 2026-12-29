@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, Check, CloudOff, LoaderCircle, LogOut, Menu, X } from 'lucide-react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 import type { SavedScan } from '@/app/actions/workspace'
@@ -59,7 +59,6 @@ export interface ShellUser {
 }
 
 function SignOutButton({ onNavigate }: { onNavigate?: () => void }) {
-  const router = useRouter()
   const [pending, setPending] = useState(false)
 
   const handleSignOut = async () => {
@@ -72,8 +71,7 @@ function SignOutButton({ onNavigate }: { onNavigate?: () => void }) {
       console.error('[v0] sign out failed', caught)
     }
     onNavigate?.()
-    router.push('/sign-in')
-    router.refresh()
+    window.location.assign('/sign-in')
   }
 
   return (

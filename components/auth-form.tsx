@@ -2,7 +2,6 @@
 
 import { LoaderCircle } from 'lucide-react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { authClient } from '@/lib/auth-client'
@@ -56,7 +55,6 @@ const COPY: Record<
 }
 
 export function AuthForm({ mode }: { mode: Mode }) {
-  const router = useRouter()
   const copy = COPY[mode]
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -96,8 +94,10 @@ export function AuthForm({ mode }: { mode: Mode }) {
         return
       }
 
-      router.push('/dashboard')
-      router.refresh()
+      // A full document navigation guarantees the request for the protected
+      // page carries the brand-new session cookie (the preview runs in a
+      // cross-site iframe, where the client router can race the Set-Cookie).
+      window.location.assign('/dashboard')
     } catch (caught) {
       console.error('[v0] auth request threw', caught)
       setError('We could not reach the sign-in service. Check your connection and try again.')
