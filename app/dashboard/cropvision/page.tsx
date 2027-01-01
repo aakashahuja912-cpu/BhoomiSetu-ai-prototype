@@ -1,7 +1,7 @@
 'use client'
 
 import { AnimatePresence, motion } from 'framer-motion'
-import { ImagePlus, ScanLine, Upload, X } from 'lucide-react'
+import { ImagePlus, ScanLine, Upload, X, Wheat } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { ScanResultCard } from '@/components/cropvision/result-card'
@@ -40,8 +40,16 @@ export default function CropVisionPage() {
   const [result, setResult] = useState<ClassificationResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
+  const [fieldSummary, setFieldSummary] = useState<{
+    samples: number
+    affected: number
+    topCondition: string
+    averageConfidence: number
+  } | null>(null)
+  const [fieldScanning, setFieldScanning] = useState(false)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const fieldInputRef = useRef<HTMLInputElement>(null)
   const objectUrlRef = useRef<string | null>(null)
   const runIdRef = useRef(0)
 
@@ -138,6 +146,64 @@ export default function CropVisionPage() {
     setImageSrc(sample.image)
     setImageName(sample.title)
     void analyse(sample.image, sample.cropId)
+  }
+
+  const analyseFieldSamples = async (files: FileList | null) => {
+    const selected = Array.from(files ?? [])
+    if (!selected.length) return
+    if (selected.length > 12) {
+      setError('Choose up to 12 photos from different parts of the field.')
+      return
+    }
+    if (selected.some((file) => !file.type.startsWith('image/'))) {
+      setError('Choose image files only (JPG or PNG).')
+      return
+    }
+
+    setFieldScanning(true)
+    setFieldSummary(null)
+    setError(null)
+    try {
+      const results = await Promise.all(selected.map(async (file) => {
+        const url = URL.createObjectURL(file)
+        try {
+          const image = new Image()
+          await new Promise<void>((resolve, reject) => {
+            image.onload = () => resolve()
+            image.onerror = () => reject(new Error('One photo could not be read. Try JPG or PNG images.'))
+            image.src = url
+          })
+          const canvas = document.createElement('canvas')
+          canvas.width = CANVAS_SIZE
+          canvas.height = CANVAS_SIZE
+          const context = canvas.getContext('2d', { willReadFrequently: true })
+          if (!context) throw new Error('Your browser blocked image analysis.')
+          context.drawImage(image, 0, 0, CANVAS_SIZE, CANVAS_SIZE)
+          return classifyLeaf(cropId, extractLeafFeatures(context.getImageData(0, 0, CANVAS_SIZE, CANVAS_SIZE)))
+        } finally {
+          URL.revokeObjectURL(url)
+        }
+      }))
+      const counts = new Map<string, { count: number; confidence: number }>()
+      for (const item of results) {
+        if (item.condition.kind === 'healthy') continue
+        const entry = counts.get(item.condition.name) ?? { count: 0, confidence: 0 }
+        entry.count += 1
+        entry.confidence += item.confidence
+        counts.set(item.condition.name, entry)
+      }
+      const common = [...counts.entries()].sort((a, b) => b[1].count - a[1].count)[0]
+      setFieldSummary({
+        samples: results.length,
+        affected: results.filter((item) => item.condition.kind !== 'healthy').length,
+        topCondition: common?.[0] ?? 'No disease signature in samples',
+        averageConfidence: common ? Math.round(common[1].confidence / common[1].count) : 0,
+      })
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not analyse these field photos.')
+    } finally {
+      setFieldScanning(false)
+    }
   }
 
   const crop = CROPS[cropId]
@@ -326,6 +392,54 @@ export default function CropVisionPage() {
                 ))}
               </div>
             </div>
+          </Card>
+
+          <Card className="p-5">
+            <div className="flex items-start gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-background text-primary">
+                <Wheat className="size-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-sm font-semibold">Sample across the whole field</h2>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  Select up to 12 close-up crop photos from different rows and field edges. The detector compares samples on this device; one wide field photo cannot reliably show leaf symptoms.
+                </p>
+              </div>
+            </div>
+            <input
+              ref={fieldInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              aria-label="Choose up to 12 crop photos from across the field"
+              className="sr-only"
+              onChange={(event) => {
+                void analyseFieldSamples(event.target.files)
+                event.target.value = ''
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => fieldInputRef.current?.click()}
+              disabled={fieldScanning}
+              className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold transition-colors hover:bg-muted disabled:opacity-60"
+            >
+              <Upload className="size-4" aria-hidden="true" />
+              {fieldScanning ? 'Comparing samples…' : 'Choose field photos'}
+            </button>
+            {fieldSummary ? (
+              <div className="mt-4 rounded-xl border border-border bg-background/60 p-4" aria-live="polite">
+                <p className="text-xs font-semibold">Field sample summary · {fieldSummary.samples} photos</p>
+                <p className="mt-2 text-sm">Most common signal: <strong>{fieldSummary.topCondition}</strong></p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {fieldSummary.affected} of {fieldSummary.samples} samples showed a disease-like colour pattern.
+                  {fieldSummary.averageConfidence ? ` Demo confidence: ${fieldSummary.averageConfidence}%.` : ''}
+                </p>
+                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                  This is a sample-based screening estimate, not a field-wide diagnosis. Check plants across the plot and confirm with your local KVK or agronomist before treatment.
+                </p>
+              </div>
+            ) : null}
           </Card>
 
           <Card className="p-5">

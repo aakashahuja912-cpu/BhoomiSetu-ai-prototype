@@ -146,6 +146,14 @@ export function ScanResultCard({
           <FeatureBars result={result} />
         </div>
 
+        <div className="mt-4 rounded-xl border border-border bg-background/60 p-4">
+          <p className="text-sm font-semibold">Treatment and soil fertility</p>
+          <ul className="mt-2 flex flex-col gap-2 text-xs leading-relaxed text-muted-foreground">
+            <li><strong className="text-foreground">Crop medicine:</strong> This image estimate cannot set a safe dose. Confirm the disease locally, then use only a product registered for this crop and disease; follow its current label for dose, mixing, protective equipment, re-entry and harvest waiting periods. Never increase the label rate or mix products on guesswork.</li>
+            <li><strong className="text-foreground">Compost:</strong> There is no reliable one-size-fits-all amount. Base application on a soil test, crop stage and local extension recommendation; use well-decomposed compost and account for its nutrient content alongside other fertilizer.</li>
+          </ul>
+        </div>
+
         <div className="mt-4">
           <Note tone="gold" icon={Leaf}>
             <strong className="font-semibold">Demonstration engine, not a diagnosis.</strong> This
