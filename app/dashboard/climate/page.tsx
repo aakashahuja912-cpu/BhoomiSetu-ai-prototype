@@ -31,7 +31,7 @@ import {
   StatTile,
 } from '@/components/dashboard/ui'
 import { Badge, Card, Note, SelectField, riskTone } from '@/components/ui/kit'
-import { CROPS, CROP_LIST, DISTRICTS, DISTRICT_BY_ID, type CropId, getForecast, rain7d } from '@/lib/data/up'
+import { CROPS, CROP_LIST, INDIA_CLIMATE_DISTRICTS, DISTRICT_BY_ID, type CropId, getForecast, rain7d } from '@/lib/data/up'
 import { assessClimate } from '@/lib/engines/climate'
 
 export default function ClimatePage() {
@@ -52,6 +52,10 @@ export default function ClimatePage() {
   const forecast = useMemo(() => getForecast(districtId), [districtId])
   const rain = rain7d(district)
   const w = district.weather
+  const currentTemperature = Math.round((w.tmax + w.tmin) / 2)
+  const rainfallToday = forecast[0]?.rain ?? 0
+  const peakRain = forecast.reduce((peak, day) => Math.max(peak, day.rain), 0)
+  const stormOutlook = peakRain >= 20 ? 'Watch' : 'No signal'
   const tone = riskTone(assessment.score)
 
   return (
@@ -59,14 +63,14 @@ export default function ClimatePage() {
       <PageHeader
         eyebrow="ClimateGuard · जलवायु रक्षक"
         title="The forecast, read as risk for this crop."
-        description="A 0–100 Agricultural Climate Risk Score built from four named drivers. Change the district, crop or growth stage and every point is re-derived in front of you."
+        description="Explore climate-risk estimates for sample locations across India. Change location, crop or growth stage to see the risk score, current weather indicators and outlook update. All readings are illustrative prototype data, not live forecasts."
       >
         <SelectField
           id="cg-district"
           label="District"
           value={districtId}
           onChange={setDistrictId}
-          options={DISTRICTS.map((d) => ({ value: d.id, label: `${d.name} · ${d.hindi}` }))}
+          options={INDIA_CLIMATE_DISTRICTS.map((d) => ({ value: d.id, label: `${d.name} · ${d.state ?? 'Uttar Pradesh'}` }))}
           className="w-[170px]"
         />
         <SelectField
@@ -144,37 +148,39 @@ export default function ClimatePage() {
         </div>
 
         <div className="space-y-4 lg:col-span-7">
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
             <StatTile
-              label="Day / night"
-              value={
-                <span>
-                  {w.tmax}°<span className="text-muted-foreground"> / </span>
-                  {w.tmin}°
-                </span>
-              }
-              hint={w.condition}
+              label="Current temperature"
+              value={`${currentTemperature}°C`}
+              hint={`High ${w.tmax}° · low ${w.tmin}°`}
               tone="clay"
               icon={ThermometerSun}
             />
             <StatTile
-              label="Humidity"
+              label="Humidity now"
               value={`${w.humidity}%`}
-              hint={`Comfort band ${crop.humidity[0]}–${crop.humidity[1]}%`}
+              hint={`Crop comfort ${crop.humidity[0]}–${crop.humidity[1]}%`}
               tone="teal"
               icon={Droplets}
             />
             <StatTile
-              label="Rain · 7 days"
-              value={`${rain} mm`}
-              hint={`Normal ${w.rainNormal} mm · ${(rain / w.rainNormal).toFixed(1)}×`}
+              label="Rainfall · 24 hours"
+              value={`${rainfallToday} mm`}
+              hint={`7-day total ${rain} mm`}
               tone="leaf"
               icon={CloudRain}
             />
             <StatTile
+              label="Storm outlook"
+              value={stormOutlook}
+              hint={`Peak rain ${peakRain} mm in a day`}
+              tone={stormOutlook === 'Watch' ? 'clay' : 'gold'}
+              icon={CloudFog}
+            />
+            <StatTile
               label="Dry window"
               value={assessment.harvest.window ?? 'None'}
-              hint={`Next two dry days`}
+              hint="Next two dry days"
               tone="gold"
               icon={CalendarClock}
             />

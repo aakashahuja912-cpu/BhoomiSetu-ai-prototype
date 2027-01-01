@@ -89,6 +89,7 @@ export function ScanResultCard({
   sentToTwin: boolean
 }) {
   const tone = RISK_TONE[result.condition.risk]
+  const riskScore = 100 - result.condition.healthScore
 
   return (
     <Card className="overflow-hidden">
@@ -104,22 +105,22 @@ export function ScanResultCard({
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Badge tone={tone}>{result.condition.risk} risk</Badge>
-              <Badge tone="muted">Health score {result.condition.healthScore}/100</Badge>
+              <Badge tone="muted">Risk score {riskScore}/100</Badge>
             </div>
           </div>
           <ScoreRing
-            value={result.confidence}
+            value={riskScore}
             tone={tone === 'clay' ? 'clay' : tone}
             size={132}
             stroke={10}
-            label="Demo confidence"
+            label="Estimated disease risk score"
           >
             <div className="text-center">
               <span className="num block text-[1.6rem] leading-none font-semibold">
-                {result.confidence}%
+                {riskScore}
               </span>
               <span className="mt-1 block text-[8px] font-bold tracking-[0.1em] text-muted-foreground uppercase">
-                confidence
+                risk / 100
               </span>
             </div>
           </ScoreRing>
@@ -134,7 +135,7 @@ export function ScanResultCard({
             tone="leaf"
           />
           <BulletList
-            title="Next steps"
+            title="Suggested care"
             items={result.condition.nextSteps}
             icon={Stethoscope}
             tone={tone === 'muted' ? 'muted' : tone}

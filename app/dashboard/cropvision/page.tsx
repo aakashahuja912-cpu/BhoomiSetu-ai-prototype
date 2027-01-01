@@ -7,8 +7,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ScanResultCard } from '@/components/cropvision/result-card'
 import { useDashboard } from '@/components/dashboard/context'
 import { PageHeader, SeedBadge } from '@/components/dashboard/ui'
-import { Badge, Card, Note, SelectField, healthTone } from '@/components/ui/kit'
-import { CROPS, CROP_LIST, type CropId } from '@/lib/data/up'
+import { Badge, Card, Note, healthTone } from '@/components/ui/kit'
+import { CROPS, type CropId } from '@/lib/data/up'
 import {
   type ClassificationResult,
   LEAF_SAMPLES,
@@ -140,12 +140,6 @@ export default function CropVisionPage() {
     void analyse(sample.image, sample.cropId)
   }
 
-  const handleCropChange = (value: string) => {
-    const nextCrop = value as CropId
-    setCropId(nextCrop)
-    if (imageSrc) void analyse(imageSrc, nextCrop)
-  }
-
   const crop = CROPS[cropId]
   const cropMatchesFarmer = cropId === farmer.crop
   const sentToTwin = Boolean(
@@ -162,7 +156,7 @@ export default function CropVisionPage() {
       <PageHeader
         eyebrow="CropVision · फसल दृष्टि"
         title="Read the leaf before the field pays for it."
-        description="A close-up photo becomes a structured triage: likely condition, confidence, what to look for, and the next practical step. Analysis runs entirely in this browser tab."
+        description="Upload a leaf photo for an on-device estimate of the crop profile, disease risk score and suggested care. The prototype uses colour patterns, not a trained vision model; confirm results with a local agricultural expert."
       >
         <SeedBadge />
       </PageHeader>
@@ -170,16 +164,13 @@ export default function CropVisionPage() {
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-5">
           <Card className="p-5">
-            <SelectField
-              id="cv-crop"
-              label="Crop in the photo"
-              value={cropId}
-              onChange={handleCropChange}
-              options={CROP_LIST.map((item) => ({
-                value: item.id,
-                label: `${item.name} · ${item.hindi}`,
-              }))}
-            />
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background/60 px-4 py-3">
+              <div>
+                <p className="text-xs font-semibold">Crop context · auto-filled</p>
+                <p className="mt-0.5 text-sm text-muted-foreground">{crop.name} · {crop.hindi}</p>
+              </div>
+              <Badge tone="muted">Farmer profile</Badge>
+            </div>
 
             <div
               onDragOver={(event) => {
@@ -379,7 +370,7 @@ export default function CropVisionPage() {
                 <div>
                   <p className="text-sm font-semibold">Analysing the leaf…</p>
                   <p className="text-xs text-muted-foreground">
-                    Sampling pixel colours and matching against the {crop.name.toLowerCase()} catalogue
+                    Checking leaf colour patterns for the {crop.name.toLowerCase()} profile
                   </p>
                 </div>
               </div>
@@ -423,9 +414,9 @@ export default function CropVisionPage() {
               </span>
               <h2 className="mt-4 text-xl font-semibold">No scan on file yet</h2>
               <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
-                Pick the crop, add a close-up leaf photo, and CropVision will name the likely
-                condition, show how confident the demo engine is, list what to look for, and hand
-                the result to the Digital Twin.
+                The crop context is taken from your farmer profile, so there is no crop picker here.
+                Add a close-up leaf photo to get a demo risk estimate, likely condition and suggested
+                care steps. The prototype does not identify crop species from the image.
               </p>
               <ol className="mt-6 grid gap-3 sm:grid-cols-3">
                 {['Choose the crop', 'Add a leaf photo', 'Read the evidence'].map((step, index) => (
