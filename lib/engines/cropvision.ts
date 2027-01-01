@@ -38,8 +38,8 @@ export const DISEASES: Record<CropId, DiseaseInfo[]> = {
         'Avoid overhead irrigation in foggy weather and remove volunteer plants',
       ],
       nextSteps: [
-        'Spray Mancozeb 75% WP at 2.5 g/l (or Cymoxanil + Mancozeb) within 48 hours',
-        'Repeat after 8–10 days if humid weather persists',
+        'If a local expert confirms late blight, use only a currently registered product for potato and follow its label rate, protective-equipment and waiting-period instructions.',
+        'Reapply only at the interval stated on the product label if local conditions warrant it',
         'Dehaulm infected tops 10–14 days before harvest to protect tubers',
       ],
     },
@@ -99,7 +99,7 @@ export const DISEASES: Record<CropId, DiseaseInfo[]> = {
         'Avoid late sowing and excess nitrogen',
       ],
       nextSteps: [
-        'Spray Propiconazole 25% EC at 1 ml/l on a clear, calm day',
+        'For confirmed rust, ask your local KVK which product is currently registered for wheat and follow its label rate and safety instructions.',
         'Inform the local KVK — rust spreads by wind across villages',
         'Re-inspect neighbouring fields every second day for two weeks',
       ],
@@ -190,7 +190,7 @@ export const DISEASES: Record<CropId, DiseaseInfo[]> = {
         'Spots join up on stems and pods, cutting seed filling',
       ],
       prevention: ['Seed treatment with Thiram and crop rotation', 'Use certified seed and remove crop debris'],
-      nextSteps: ['Spray Mancozeb 75% WP at 2 g/l within 48 hours', 'Repeat after 10 days, especially at siliqua formation'],
+      nextSteps: ['Confirm the diagnosis with a local KVK before spraying; use only a currently registered product and follow its label rate and safety instructions', 'Re-scout after the interval specified on the product label, especially at siliqua formation'],
     },
     {
       id: 'white-rust',

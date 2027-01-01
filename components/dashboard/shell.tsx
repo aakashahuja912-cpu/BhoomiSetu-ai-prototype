@@ -9,14 +9,12 @@ import { useEffect, useState } from 'react'
 import type { SavedScan } from '@/app/actions/workspace'
 import { LogoMark, Wordmark } from '@/components/logo'
 import { ThemeToggle } from '@/components/theme-toggle'
-import { SelectField } from '@/components/ui/kit'
 import { signOut } from '@/lib/auth-client'
-import { CROPS, DISTRICT_BY_ID, FARMERS } from '@/lib/data/up'
 import type { ScenarioState } from '@/lib/engines/twin'
 import { NAV_GROUPS, type NavItem } from '@/lib/modules'
 import { cn } from '@/lib/utils'
 
-import { DashboardProvider, useDashboard, useSaveState } from './context'
+import { DashboardProvider, useSaveState } from './context'
 import { MobileNav } from './mobile-nav'
 
 function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }) {
@@ -204,8 +202,6 @@ function SidebarContent({
 }
 
 function Topbar({ onOpen }: { onOpen: () => void }) {
-  const { farmerId, selectFarmer } = useDashboard()
-
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-md">
       <div className="flex h-16 items-center gap-3 px-4 md:px-8">
@@ -234,18 +230,6 @@ function Topbar({ onOpen }: { onOpen: () => void }) {
 
         <div className="ml-auto flex items-center gap-2">
           <SaveStatus />
-          <SelectField
-            id="farmer-profile"
-            label="Farmer profile"
-            hideLabel
-            value={farmerId}
-            onChange={selectFarmer}
-            options={FARMERS.map((farmer) => ({
-              value: farmer.id,
-              label: `${farmer.name} · ${CROPS[farmer.crop].name}, ${DISTRICT_BY_ID[farmer.districtId].name}`,
-            }))}
-            className="w-[180px] sm:w-[290px]"
-          />
           <ThemeToggle />
         </div>
       </div>

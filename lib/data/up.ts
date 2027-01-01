@@ -199,6 +199,7 @@ export interface District {
   name: string
   hindi: string
   zone: string
+  state?: string
   lat: number
   lng: number
   soil: string
@@ -209,7 +210,7 @@ export interface District {
   yieldByCrop: Partial<Record<CropId, number>>
 }
 
-export const DISTRICTS: District[] = [
+const ALL_CLIMATE_DISTRICTS: District[] = [
   {
     id: 'agra',
     name: 'Agra',
@@ -327,10 +328,153 @@ export const DISTRICTS: District[] = [
     rainSeries: [0, 2, 7, 3, 0, 0, 0],
     yieldByCrop: { potato: 226, wheat: 46, sugarcane: 700 },
   },
+  {
+    id: 'amritsar', name: 'Amritsar', hindi: 'अमृतसर', state: 'Punjab', zone: 'Punjab plains', lat: 31.634, lng: 74.872,
+    soil: 'Alluvial loam', primaryCrops: ['wheat', 'rice', 'mustard'], weather: { tmax: 17, tmin: 5, humidity: 72, rainNormal: 4, condition: 'Cool and mostly clear', foggy: true }, rainSeries: [0, 0, 2, 1, 0, 0, 0], yieldByCrop: { wheat: 48, rice: 58, mustard: 18 },
+  },
+  {
+    id: 'jaipur', name: 'Jaipur', hindi: 'जयपुर', state: 'Rajasthan', zone: 'Semi-arid plains', lat: 26.912, lng: 75.787,
+    soil: 'Sandy loam', primaryCrops: ['wheat', 'mustard', 'rice'], weather: { tmax: 22, tmin: 8, humidity: 48, rainNormal: 2, condition: 'Dry, clear weather', foggy: false }, rainSeries: [0, 0, 0, 1, 0, 0, 0], yieldByCrop: { wheat: 38, mustard: 15, rice: 42 },
+  },
+  {
+    id: 'patna', name: 'Patna', hindi: 'पटना', state: 'Bihar', zone: 'Gangetic plains', lat: 25.594, lng: 85.137,
+    soil: 'Alluvial loam', primaryCrops: ['wheat', 'rice', 'mustard'], weather: { tmax: 22, tmin: 10, humidity: 74, rainNormal: 5, condition: 'Hazy with light cloud', foggy: false }, rainSeries: [0, 1, 2, 3, 0, 0, 0], yieldByCrop: { wheat: 42, rice: 48, mustard: 14 },
+  },
+  {
+    id: 'bhopal', name: 'Bhopal', hindi: 'भोपाल', state: 'Madhya Pradesh', zone: 'Malwa plateau', lat: 23.259, lng: 77.413,
+    soil: 'Black cotton soil', primaryCrops: ['wheat', 'rice', 'mustard'], weather: { tmax: 25, tmin: 11, humidity: 55, rainNormal: 3, condition: 'Sunny and dry', foggy: false }, rainSeries: [0, 0, 0, 2, 0, 0, 0], yieldByCrop: { wheat: 35, rice: 40, mustard: 13 },
+  },
+  {
+    id: 'ahmedabad', name: 'Ahmedabad', hindi: 'અમદાવાદ', state: 'Gujarat', zone: 'Saurashtra and Gujarat plains', lat: 23.023, lng: 72.571,
+    soil: 'Black and alluvial soil', primaryCrops: ['wheat', 'rice', 'mustard'], weather: { tmax: 27, tmin: 13, humidity: 52, rainNormal: 1, condition: 'Dry and sunny', foggy: false }, rainSeries: [0, 0, 0, 0, 1, 0, 0], yieldByCrop: { wheat: 34, rice: 38, mustard: 12 },
+  },
+  {
+    id: 'mumbai', name: 'Mumbai', hindi: 'मुंबई', state: 'Maharashtra', zone: 'Konkan coast', lat: 19.076, lng: 72.878,
+    soil: 'Coastal lateritic soil', primaryCrops: ['rice', 'sugarcane'], weather: { tmax: 29, tmin: 19, humidity: 68, rainNormal: 2, condition: 'Warm with coastal cloud', foggy: false }, rainSeries: [0, 0, 1, 0, 0, 1, 0], yieldByCrop: { rice: 42, sugarcane: 700 },
+  },
+  {
+    id: 'bhubaneswar', name: 'Bhubaneswar', hindi: 'ଭୁବନେଶ୍ୱର', state: 'Odisha', zone: 'Eastern coastal plains', lat: 20.296, lng: 85.825,
+    soil: 'Coastal alluvial soil', primaryCrops: ['rice', 'mustard'], weather: { tmax: 28, tmin: 16, humidity: 66, rainNormal: 3, condition: 'Warm, partly cloudy', foggy: false }, rainSeries: [0, 0, 0, 2, 0, 1, 0], yieldByCrop: { rice: 48, mustard: 13 },
+  },
+  {
+    id: 'kolkata', name: 'Kolkata', hindi: 'কলকাতা', state: 'West Bengal', zone: 'Lower Gangetic plains', lat: 22.572, lng: 88.364,
+    soil: 'Deltaic alluvial soil', primaryCrops: ['rice', 'potato', 'mustard'], weather: { tmax: 27, tmin: 16, humidity: 70, rainNormal: 4, condition: 'Humid with light cloud', foggy: false }, rainSeries: [0, 1, 0, 2, 1, 0, 0], yieldByCrop: { rice: 50, potato: 220, mustard: 14 },
+  },
+  {
+    id: 'guwahati', name: 'Guwahati', hindi: 'গুৱাহাটী', state: 'Assam', zone: 'Brahmaputra valley', lat: 26.145, lng: 91.736,
+    soil: 'Alluvial soil', primaryCrops: ['rice', 'mustard'], weather: { tmax: 24, tmin: 12, humidity: 78, rainNormal: 7, condition: 'Cloudy with scattered showers', foggy: false }, rainSeries: [0, 3, 4, 0, 1, 0, 0], yieldByCrop: { rice: 46, mustard: 12 },
+  },
+  {
+    id: 'hyderabad', name: 'Hyderabad', hindi: 'హైదరాబాద్', state: 'Telangana', zone: 'Deccan plateau', lat: 17.385, lng: 78.486,
+    soil: 'Red and black soil', primaryCrops: ['rice', 'sugarcane'], weather: { tmax: 29, tmin: 16, humidity: 48, rainNormal: 2, condition: 'Warm and mostly clear', foggy: false }, rainSeries: [0, 0, 1, 0, 0, 0, 0], yieldByCrop: { rice: 46, sugarcane: 680 },
+  },
+  {
+    id: 'bengaluru', name: 'Bengaluru', hindi: 'ಬೆಂಗಳೂರು', state: 'Karnataka', zone: 'Southern plateau', lat: 12.972, lng: 77.595,
+    soil: 'Red loam', primaryCrops: ['rice', 'sugarcane'], weather: { tmax: 27, tmin: 15, humidity: 55, rainNormal: 3, condition: 'Mild with scattered cloud', foggy: false }, rainSeries: [0, 0, 0, 2, 1, 0, 0], yieldByCrop: { rice: 45, sugarcane: 720 },
+  },
+  {
+    id: 'chennai', name: 'Chennai', hindi: 'சென்னை', state: 'Tamil Nadu', zone: 'Coromandel coast', lat: 13.083, lng: 80.270,
+    soil: 'Coastal alluvial soil', primaryCrops: ['rice', 'sugarcane'], weather: { tmax: 29, tmin: 21, humidity: 72, rainNormal: 5, condition: 'Warm and humid', foggy: false }, rainSeries: [0, 1, 1, 4, 0, 0, 0],     yieldByCrop: { rice: 52, sugarcane: 760 },
+  },
+  {
+    id: 'visakhapatnam', name: 'Visakhapatnam', hindi: 'విశాఖపట్నం', state: 'Andhra Pradesh', zone: 'Coastal Andhra', lat: 17.687, lng: 83.218,
+    soil: 'Coastal alluvial soil', primaryCrops: ['rice', 'sugarcane'], weather: { tmax: 29, tmin: 20, humidity: 70, rainNormal: 4, condition: 'Warm with coastal cloud', foggy: false }, rainSeries: [0, 1, 2, 0, 1, 0, 0], yieldByCrop: { rice: 50, sugarcane: 750 },
+  },
+  {
+    id: 'itanagar', name: 'Itanagar', hindi: 'ईटानगर', state: 'Arunachal Pradesh', zone: 'Eastern Himalaya', lat: 27.084, lng: 93.606,
+    soil: 'Hilly loam', primaryCrops: ['rice', 'mustard'], weather: { tmax: 19, tmin: 8, humidity: 78, rainNormal: 8, condition: 'Cloudy with showers', foggy: true }, rainSeries: [2, 3, 4, 0, 1, 2, 0], yieldByCrop: { rice: 35, mustard: 10 },
+  },
+  {
+    id: 'raipur', name: 'Raipur', hindi: 'रायपुर', state: 'Chhattisgarh', zone: 'Central plains', lat: 21.251, lng: 81.629,
+    soil: 'Clay loam', primaryCrops: ['rice', 'mustard'], weather: { tmax: 27, tmin: 13, humidity: 54, rainNormal: 3, condition: 'Warm and mostly clear', foggy: false }, rainSeries: [0, 0, 1, 1, 0, 0, 0], yieldByCrop: { rice: 50, mustard: 12 },
+  },
+  {
+    id: 'panaji', name: 'Panaji', hindi: 'पणजी', state: 'Goa', zone: 'Konkan coast', lat: 15.491, lng: 73.828,
+    soil: 'Coastal lateritic soil', primaryCrops: ['rice', 'sugarcane'], weather: { tmax: 31, tmin: 21, humidity: 65, rainNormal: 2, condition: 'Warm and partly cloudy', foggy: false }, rainSeries: [0, 0, 1, 0, 0, 0, 0], yieldByCrop: { rice: 30, sugarcane: 650 },
+  },
+  {
+    id: 'gurugram', name: 'Gurugram', hindi: 'गुरुग्राम', state: 'Haryana', zone: 'Haryana plains', lat: 28.459, lng: 77.026,
+    soil: 'Alluvial loam', primaryCrops: ['wheat', 'rice', 'mustard'], weather: { tmax: 20, tmin: 7, humidity: 58, rainNormal: 3, condition: 'Cool and hazy', foggy: true }, rainSeries: [0, 1, 2, 0, 0, 0, 0], yieldByCrop: { wheat: 46, rice: 48, mustard: 16 },
+  },
+  {
+    id: 'shimla', name: 'Shimla', hindi: 'शिमला', state: 'Himachal Pradesh', zone: 'Western Himalaya', lat: 31.104, lng: 77.173,
+    soil: 'Mountain loam', primaryCrops: ['wheat', 'rice', 'mustard'], weather: { tmax: 11, tmin: 1, humidity: 62, rainNormal: 5, condition: 'Cold with high-elevation cloud', foggy: true }, rainSeries: [0, 2, 2, 1, 0, 0, 0], yieldByCrop: { wheat: 24, rice: 20, mustard: 8 },
+  },
+  {
+    id: 'ranchi', name: 'Ranchi', hindi: 'राँची', state: 'Jharkhand', zone: 'Chota Nagpur plateau', lat: 23.345, lng: 85.309,
+    soil: 'Red and lateritic soil', primaryCrops: ['rice', 'mustard'], weather: { tmax: 24, tmin: 10, humidity: 58, rainNormal: 3, condition: 'Mild and mostly clear', foggy: false }, rainSeries: [0, 0, 1, 2, 0, 0, 0], yieldByCrop: { rice: 30, mustard: 10 },
+  },
+  {
+    id: 'thiruvananthapuram', name: 'Thiruvananthapuram', hindi: 'തിരുവനന്തപുരം', state: 'Kerala', zone: 'Malabar coast', lat: 8.524, lng: 76.937,
+    soil: 'Lateritic coastal soil', primaryCrops: ['rice', 'sugarcane'], weather: { tmax: 31, tmin: 23, humidity: 75, rainNormal: 6, condition: 'Warm and humid with showers', foggy: false }, rainSeries: [1, 2, 1, 3, 0, 1, 0], yieldByCrop: { rice: 35, sugarcane: 700 },
+  },
+  {
+    id: 'imphal', name: 'Imphal', hindi: 'ইম্ফল', state: 'Manipur', zone: 'Imphal valley', lat: 24.817, lng: 93.936,
+    soil: 'Valley alluvial soil', primaryCrops: ['rice', 'mustard'], weather: { tmax: 22, tmin: 8, humidity: 67, rainNormal: 5, condition: 'Cool with passing clouds', foggy: true }, rainSeries: [0, 2, 1, 1, 0, 0, 0], yieldByCrop: { rice: 40, mustard: 9 },
+  },
+  {
+    id: 'shillong', name: 'Shillong', hindi: 'Shillong', state: 'Meghalaya', zone: 'Meghalaya plateau', lat: 25.578, lng: 91.893,
+    soil: 'Mountain red loam', primaryCrops: ['rice', 'mustard'], weather: { tmax: 17, tmin: 7, humidity: 74, rainNormal: 8, condition: 'Cloudy with hill showers', foggy: true }, rainSeries: [2, 2, 3, 1, 0, 1, 0], yieldByCrop: { rice: 25, mustard: 8 },
+  },
+  {
+    id: 'aizawl', name: 'Aizawl', hindi: 'आइज़ोल', state: 'Mizoram', zone: 'Mizoram hills', lat: 23.727, lng: 92.717,
+    soil: 'Hilly red loam', primaryCrops: ['rice', 'mustard'], weather: { tmax: 21, tmin: 10, humidity: 72, rainNormal: 6, condition: 'Cloudy with light showers', foggy: true }, rainSeries: [1, 2, 1, 2, 0, 0, 0], yieldByCrop: { rice: 24, mustard: 7 },
+  },
+  {
+    id: 'kohima', name: 'Kohima', hindi: 'कोहिमा', state: 'Nagaland', zone: 'Naga hills', lat: 25.675, lng: 94.109,
+    soil: 'Hilly loam', primaryCrops: ['rice', 'mustard'], weather: { tmax: 19, tmin: 8, humidity: 70, rainNormal: 6, condition: 'Cool and cloudy', foggy: true }, rainSeries: [1, 2, 1, 1, 0, 0, 0], yieldByCrop: { rice: 22, mustard: 7 },
+  },
+  {
+    id: 'gangtok', name: 'Gangtok', hindi: 'गान्तोक', state: 'Sikkim', zone: 'Eastern Himalaya', lat: 27.331, lng: 88.613,
+    soil: 'Mountain loam', primaryCrops: ['rice', 'mustard'], weather: { tmax: 14, tmin: 4, humidity: 70, rainNormal: 6, condition: 'Cold with hill cloud', foggy: true }, rainSeries: [1, 2, 2, 1, 0, 0, 0], yieldByCrop: { rice: 18, mustard: 6 },
+  },
+  {
+    id: 'agartala', name: 'Agartala', hindi: 'আগরতলা', state: 'Tripura', zone: 'Tripura plains', lat: 23.831, lng: 91.286,
+    soil: 'Alluvial loam', primaryCrops: ['rice', 'mustard'], weather: { tmax: 26, tmin: 14, humidity: 70, rainNormal: 5, condition: 'Warm and cloudy', foggy: false }, rainSeries: [1, 1, 2, 1, 0, 0, 0], yieldByCrop: { rice: 44, mustard: 10 },
+  },
+  {
+    id: 'dehradun', name: 'Dehradun', hindi: 'देहरादून', state: 'Uttarakhand', zone: 'Doon valley', lat: 30.316, lng: 78.032,
+    soil: 'Valley alluvial soil', primaryCrops: ['wheat', 'rice', 'mustard'], weather: { tmax: 19, tmin: 6, humidity: 64, rainNormal: 5, condition: 'Cool with valley cloud', foggy: true }, rainSeries: [0, 2, 2, 1, 0, 0, 0], yieldByCrop: { wheat: 32, rice: 30, mustard: 10 },
+  },
+  {
+    id: 'delhi', name: 'New Delhi', hindi: 'नई दिल्ली', state: 'Delhi', zone: 'National Capital Territory', lat: 28.614, lng: 77.209,
+    soil: 'Alluvial loam', primaryCrops: ['wheat', 'rice', 'mustard'], weather: { tmax: 20, tmin: 7, humidity: 56, rainNormal: 3, condition: 'Hazy winter weather', foggy: true }, rainSeries: [0, 1, 1, 0, 0, 0, 0], yieldByCrop: { wheat: 42, rice: 45, mustard: 14 },
+  },
+  {
+    id: 'srinagar', name: 'Srinagar', hindi: 'श्रीनगर', state: 'Jammu and Kashmir', zone: 'Kashmir valley', lat: 34.084, lng: 74.797,
+    soil: 'Valley loam', primaryCrops: ['wheat', 'rice', 'mustard'], weather: { tmax: 7, tmin: -2, humidity: 66, rainNormal: 6, condition: 'Cold with possible snow', foggy: true }, rainSeries: [1, 2, 1, 2, 0, 0, 0], yieldByCrop: { wheat: 28, rice: 30, mustard: 9 },
+  },
+  {
+    id: 'leh', name: 'Leh', hindi: 'लेह', state: 'Ladakh', zone: 'Cold desert', lat: 34.153, lng: 77.577,
+    soil: 'High-altitude sandy soil', primaryCrops: ['wheat'], weather: { tmax: -2, tmin: -14, humidity: 30, rainNormal: 1, condition: 'Very cold and dry', foggy: false }, rainSeries: [0, 0, 0, 0, 0, 0, 0], yieldByCrop: { wheat: 12 },
+  },
+  {
+    id: 'chandigarh', name: 'Chandigarh', hindi: 'ਚੰਡੀਗੜ੍ਹ', state: 'Chandigarh', zone: 'Shivalik foothills', lat: 30.734, lng: 76.779,
+    soil: 'Alluvial loam', primaryCrops: ['wheat', 'rice', 'mustard'], weather: { tmax: 18, tmin: 6, humidity: 60, rainNormal: 4, condition: 'Cool with morning haze', foggy: true }, rainSeries: [0, 2, 1, 1, 0, 0, 0], yieldByCrop: { wheat: 44, rice: 47, mustard: 15 },
+  },
+  {
+    id: 'sri-vijaya-puram', name: 'Sri Vijaya Puram', hindi: 'श्री विजय पुरम', state: 'Andaman and Nicobar Islands', zone: 'Bay of Bengal islands', lat: 11.624, lng: 92.727,
+    soil: 'Coastal sandy loam', primaryCrops: ['rice'], weather: { tmax: 29, tmin: 24, humidity: 80, rainNormal: 7, condition: 'Tropical cloud and showers', foggy: false }, rainSeries: [2, 1, 2, 3, 1, 0, 0], yieldByCrop: { rice: 28 },
+  },
+  {
+    id: 'silvassa', name: 'Silvassa', hindi: 'સિલવાસા', state: 'Dadra and Nagar Haveli and Daman and Diu', zone: 'Western coastal plains', lat: 20.276, lng: 73.008,
+    soil: 'Lateritic soil', primaryCrops: ['rice', 'sugarcane'], weather: { tmax: 29, tmin: 17, humidity: 62, rainNormal: 3, condition: 'Warm and partly cloudy', foggy: false }, rainSeries: [0, 1, 1, 0, 0, 0, 0], yieldByCrop: { rice: 38, sugarcane: 600 },
+  },
+  {
+    id: 'kavaratti', name: 'Kavaratti', hindi: 'കവരത്തി', state: 'Lakshadweep', zone: 'Arabian Sea islands', lat: 10.567, lng: 72.642,
+    soil: 'Coral sandy soil', primaryCrops: ['rice'], weather: { tmax: 30, tmin: 26, humidity: 80, rainNormal: 5, condition: 'Warm and humid', foggy: false }, rainSeries: [1, 1, 2, 0, 1, 0, 0], yieldByCrop: { rice: 20 },
+  },
+  {
+    id: 'puducherry', name: 'Puducherry', hindi: 'புதுச்சேரி', state: 'Puducherry', zone: 'Coromandel coast', lat: 11.942, lng: 79.808,
+    soil: 'Coastal alluvial soil', primaryCrops: ['rice', 'sugarcane'], weather: { tmax: 29, tmin: 22, humidity: 74, rainNormal: 5, condition: 'Warm and humid', foggy: false }, rainSeries: [1, 1, 2, 1, 0, 1, 0], yieldByCrop: { rice: 44, sugarcane: 700 },
+  },
 ]
 
+export const DISTRICTS: District[] = ALL_CLIMATE_DISTRICTS.slice(0, 9)
+export const INDIA_CLIMATE_DISTRICTS: District[] = ALL_CLIMATE_DISTRICTS
+
 export const DISTRICT_BY_ID: Record<string, District> = Object.fromEntries(
-  DISTRICTS.map((d) => [d.id, d]),
+  INDIA_CLIMATE_DISTRICTS.map((d) => [d.id, d]),
 )
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']

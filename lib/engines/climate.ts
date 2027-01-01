@@ -1,4 +1,4 @@
-import { Crop, District, dryWindow, getForecast, rain7d } from '@/lib/data/up'
+import { Crop, District, ForecastDay, getForecast } from '@/lib/data/up'
 import { clamp01 } from '@/lib/format'
 
 import {
@@ -34,14 +34,20 @@ const WEIGHTS = { temperature: 0.3, rainfall: 0.3, humidity: 0.16, stage: 0.24 }
  * Agricultural Climate Risk Score (0–100, higher = riskier).
  * Explainable by construction: every point comes from a named factor.
  */
-export function assessClimate(district: District, crop: Crop, stageId?: string): ClimateAssessment {
+export function assessClimate(
+  district: District,
+  crop: Crop,
+  stageId?: string,
+  forecastOverride?: ForecastDay[],
+): ClimateAssessment {
   const stage =
     crop.stages.find((s) => s.id === stageId) ??
     crop.stages.find((s) => s.id === crop.defaultStage) ??
     crop.stages[crop.stages.length - 1]
 
   const w = district.weather
-  const rain = rain7d(district)
+  const forecast = forecastOverride ?? getForecast(district.id)
+  const rain = forecast.reduce((total, day) => total + day.rain, 0)
   const avg = (w.tmax + w.tmin) / 2
 
   const bandDist =
@@ -157,7 +163,13 @@ export function assessClimate(district: District, crop: Crop, stageId?: string):
     })
   }
 
-  const dry = dryWindow(district)
+  let dry: { date: string; day: string } | null = null
+  for (let i = 0; i < forecast.length - 1; i++) {
+    if (forecast[i].rain < 1 && forecast[i + 1].rain < 1) {
+      dry = { date: forecast[i].date, day: forecast[i].day }
+      break
+    }
+  }
   const wetHarvest = rainValue >= 0.55 && stage.sensitivity >= 0.6
   const frostRisk = w.tmin <= 4 && (crop.id === 'potato' || crop.id === 'mustard')
 
@@ -173,7 +185,7 @@ export function assessClimate(district: District, crop: Crop, stageId?: string):
       : {
           headline: 'Harvest window is open',
           detail: `Rain is within normal bounds for ${district.name}. Keep lifted produce under cover and move it within 24 hours.`,
-          window: getForecast(district.id)[0]?.date ?? null,
+          window: forecast[0]?.date ?? null,
         }
 
   const irrigation =
