@@ -9,6 +9,7 @@ import {
   ThermometerSun,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import useSWR from 'swr'
 import {
   Bar,
   CartesianGrid,
@@ -31,8 +32,47 @@ import {
   StatTile,
 } from '@/components/dashboard/ui'
 import { Badge, Card, Note, SelectField, riskTone } from '@/components/ui/kit'
-import { CROPS, CROP_LIST, INDIA_CLIMATE_DISTRICTS, DISTRICT_BY_ID, type CropId, getForecast, rain7d } from '@/lib/data/up'
+import { CROPS, CROP_LIST, INDIA_CLIMATE_DISTRICTS, DISTRICT_BY_ID, type CropId, getForecast } from '@/lib/data/up'
 import { assessClimate } from '@/lib/engines/climate'
+
+type LiveForecastDay = {
+  day: string
+  date: string
+  tmax: number
+  tmin: number
+  rain: number
+  humidity: number
+  condition: string
+  weatherCode: number
+  precipitationProbabilityPct: number
+  windMaxKmh: number
+  gustMaxKmh: number
+}
+
+type LiveWeatherResponse = {
+  districtId: string
+  districtName: string
+  provider: string
+  current: {
+    time: string
+    temperatureC: number
+    humidityPct: number
+    precipitationMm: number
+    weatherCode: number
+    condition: string
+    windKmh: number
+  }
+  daily: LiveForecastDay[]
+}
+
+async function fetchLiveWeather(url: string): Promise<LiveWeatherResponse> {
+  const response = await fetch(url)
+  const body = await response.json()
+  if (!response.ok) {
+    throw new Error(body.error ?? 'Live weather could not be loaded.')
+  }
+  return body as LiveWeatherResponse
+}
 
 export default function ClimatePage() {
   const { farmer } = useDashboard()
@@ -46,16 +86,79 @@ export default function ClimatePage() {
     setStageId(CROPS[farmer.crop].defaultStage)
   }, [farmer.id, farmer.districtId, farmer.crop])
 
+  const { data: liveWeather, error: weatherError } = useSWR<LiveWeatherResponse>(
+    `/api/weather/${districtId}`,
+    fetchLiveWeather,
+    { refreshInterval: 900_000, revalidateOnFocus: true, shouldRetryOnError: true, errorRetryCount: 2 },
+  )
+
   const district = DISTRICT_BY_ID[districtId]
   const crop = CROPS[cropId]
-  const assessment = useMemo(() => assessClimate(district, crop, stageId), [district, crop, stageId])
-  const forecast = useMemo(() => getForecast(districtId), [districtId])
-  const rain = rain7d(district)
-  const w = district.weather
-  const currentTemperature = Math.round((w.tmax + w.tmin) / 2)
+  const fallbackForecast = useMemo(() => getForecast(districtId), [districtId])
+  const forecast = liveWeather?.daily ?? fallbackForecast
+  const riskDistrict = useMemo(() => {
+    if (!liveWeather) return district
+    const today = liveWeather.daily[0]
+    return {
+      ...district,
+      weather: {
+        ...district.weather,
+        tmax: today.tmax,
+        tmin: today.tmin,
+        humidity: liveWeather.current.humidityPct,
+        condition: liveWeather.current.condition,
+        foggy: liveWeather.current.weatherCode === 45 || liveWeather.current.weatherCode === 48,
+      },
+      rainSeries: liveWeather.daily.map((day) => day.rain),
+    }
+  }, [district, liveWeather])
+  const assessment = useMemo(
+    () => assessClimate(riskDistrict, crop, stageId, forecast),
+    [riskDistrict, crop, stageId, forecast],
+  )
+  const rain = forecast.reduce((total, day) => total + day.rain, 0)
+  const w = riskDistrict.weather
+  const currentTemperature = liveWeather?.current.temperatureC ?? Math.round((w.tmax + w.tmin) / 2)
+  const currentHumidity = liveWeather?.current.humidityPct ?? w.humidity
   const rainfallToday = forecast[0]?.rain ?? 0
   const peakRain = forecast.reduce((peak, day) => Math.max(peak, day.rain), 0)
-  const stormOutlook = peakRain >= 20 ? 'Watch' : 'No signal'
+  const maximumGust = liveWeather?.daily.reduce((peak, day) => Math.max(peak, day.gustMaxKmh), 0) ?? 0
+  const thunderstormDetected = Boolean(
+    liveWeather &&
+      (liveWeather.current.weatherCode >= 95 || liveWeather.daily.some((day) => day.weatherCode >= 95)),
+  )
+  const heavyRainDetected = Boolean(
+    liveWeather &&
+      liveWeather.daily.some((day) => day.weatherCode === 65 || day.weatherCode === 82 || day.rain >= 25),
+  )
+  const stormOutlook = !liveWeather
+    ? weatherError
+      ? 'Unavailable'
+      : 'Loading'
+    : thunderstormDetected
+      ? 'Thunderstorm signal'
+      : heavyRainDetected
+        ? 'Heavy rain signal'
+        : maximumGust >= 60
+          ? 'Strong gusts'
+          : 'No severe signal'
+  const stormHint = liveWeather
+    ? `7-day peak precipitation ${peakRain} mm · gusts ${maximumGust} km/h`
+    : weatherError
+      ? 'Live weather could not be reached'
+      : 'Waiting for the live forecast'
+  const weatherStatus = liveWeather
+    ? 'Live weather · Open-Meteo'
+    : weatherError
+      ? 'Sample estimates · live feed unavailable'
+      : 'Fetching live weather…'
+  const observedTime = liveWeather
+    ? new Date(liveWeather.current.time).toLocaleTimeString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'Asia/Kolkata',
+      })
+    : null
   const tone = riskTone(assessment.score)
 
   return (
@@ -63,11 +166,27 @@ export default function ClimatePage() {
       <PageHeader
         eyebrow="ClimateGuard · जलवायु रक्षक"
         title="The forecast, read as risk for this crop."
-        description="Explore climate-risk estimates for sample locations across India. Change location, crop or growth stage to see the risk score, current weather indicators and outlook update. All readings are illustrative prototype data, not live forecasts."
+        description="Live current conditions and a seven-day forecast for locations across India. The crop-stage risk score is a prototype estimate—not an official agricultural warning."
       >
+        <div className="flex basis-full flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+          <Badge tone={liveWeather ? 'leaf' : weatherError ? 'clay' : 'gold'}>{weatherStatus}</Badge>
+          <span>
+            {observedTime ? `Observed ${observedTime} IST · ` : ''}
+            Weather data by{' '}
+            <a
+              href="https://open-meteo.com/"
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2"
+            >
+              Open-Meteo
+            </a>{' '}
+            · CC BY 4.0
+          </span>
+        </div>
         <SelectField
           id="cg-district"
-          label="District"
+          label="City / district"
           value={districtId}
           onChange={setDistrictId}
           options={INDIA_CLIMATE_DISTRICTS.map((d) => ({ value: d.id, label: `${d.name} · ${d.state ?? 'Uttar Pradesh'}` }))}
@@ -94,6 +213,13 @@ export default function ClimatePage() {
           className="w-[200px]"
         />
       </PageHeader>
+
+      {weatherError ? (
+        <Note tone="gold" icon={CloudFog}>
+          Live data could not be loaded for {district.name}. The page is showing clearly labeled
+          sample estimates until the weather service responds. {weatherError.message}
+        </Note>
+      ) : null}
 
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-5">
@@ -158,23 +284,33 @@ export default function ClimatePage() {
             />
             <StatTile
               label="Humidity now"
-              value={`${w.humidity}%`}
-              hint={`Crop comfort ${crop.humidity[0]}–${crop.humidity[1]}%`}
+              value={`${currentHumidity}%`}
+              hint={liveWeather?.current.condition ?? `Crop comfort ${crop.humidity[0]}–${crop.humidity[1]}%`}
               tone="teal"
               icon={Droplets}
             />
             <StatTile
-              label="Rainfall · 24 hours"
-              value={`${rainfallToday} mm`}
-              hint={`7-day total ${rain} mm`}
+              label="Precipitation · today"
+              value={`${rainfallToday.toFixed(1)} mm`}
+              hint={`7-day total ${rain.toFixed(1)} mm`}
               tone="leaf"
               icon={CloudRain}
             />
             <StatTile
-              label="Storm outlook"
+              label="Severe weather"
               value={stormOutlook}
-              hint={`Peak rain ${peakRain} mm in a day`}
-              tone={stormOutlook === 'Watch' ? 'clay' : 'gold'}
+              hint={stormHint}
+              tone={
+                !liveWeather
+                  ? 'muted'
+                  : thunderstormDetected || heavyRainDetected
+                    ? 'clay'
+                  : maximumGust >= 60
+                    ? 'gold'
+                    : weatherError
+                      ? 'muted'
+                      : 'leaf'
+              }
               icon={CloudFog}
             />
             <StatTile
@@ -202,7 +338,7 @@ export default function ClimatePage() {
                   <span className="h-0.5 w-4 rounded bg-chart-4" aria-hidden="true" /> Min °C
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-3 rounded-sm bg-chart-2/60" aria-hidden="true" /> Rain mm
+                  <span className="h-2 w-3 rounded-sm bg-chart-2/60" aria-hidden="true" /> Precipitation mm
                 </span>
               </div>
             </div>
@@ -242,14 +378,14 @@ export default function ClimatePage() {
                     }}
                     labelStyle={{ color: 'var(--muted-foreground)', marginBottom: 4 }}
                     formatter={(value, name) => {
-                      const unit = name === 'Rain' ? ' mm' : '°C'
+                      const unit = name === 'Precipitation' ? ' mm' : '°C'
                       return [`${value ?? '—'}${unit}`, String(name)]
                     }}
                   />
                   <Bar
                     yAxisId="rain"
                     dataKey="rain"
-                    name="Rain"
+                    name="Precipitation"
                     fill="var(--chart-2)"
                     fillOpacity={0.55}
                     radius={[4, 4, 0, 0]}
@@ -282,8 +418,22 @@ export default function ClimatePage() {
               </ResponsiveContainer>
             </div>
             <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-              Illustrative model forecast for {district.name}. In production this feed is replaced by
-              the IMD district nowcast and agromet advisory without changing the risk engine.
+              {liveWeather ? (
+                <>
+                  Seven-day model forecast for {district.name} from{' '}
+                  <a
+                    href="https://open-meteo.com/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-2"
+                  >
+                    Open-Meteo
+                  </a>{' '}
+                  · CC BY 4.0. Forecasts are model guidance, not an official IMD warning.
+                </>
+              ) : (
+                'Sample forecast shown while live weather is unavailable. Values are illustrative.'
+              )}
             </p>
           </Card>
 
